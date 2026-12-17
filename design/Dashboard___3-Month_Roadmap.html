@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — 3-Month Roadmap | ExcelMastery ID</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f1c2c133593209f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'emerald-primary': '#10B981',
+        'on-emerald-primary': '#002113',
+        'emerald-deep': '#064E3B',
+        'on-emerald-deep': '#FFFFFF',
+        'emerald-forest': '#065F46',
+        'on-emerald-forest': '#FFFFFF',
+        'mint-soft': '#ECFDF5',
+        'on-mint-soft': '#064E3B',
+        'mint-tint': '#D1FAE5',
+        'on-mint-tint': '#064E3B',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'on-surface-muted': '#475569',
+        'border-neutral': '#E2E8F0',
+        'amber-soft': '#FEF3C7',
+        'on-amber-soft': '#78350F',
+        'amber-accent': '#F59E0B',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#991B1B',
+        'danger-border': '#FCA5A5',
+        'gold-soft': '#FEF3C7',
+        'on-gold-soft': '#92400E',
+        'gold-accent': '#B45309',
+        'on-gold-accent': '#FFFFFF',
+        'locked-surface': '#F1F5F9',
+        'on-locked-surface': '#475569',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navbar in Deep Emerald -->
+  <header class="bg-emerald-deep text-on-emerald-deep sticky top-0 z-30 border-b border-emerald-forest">
+    <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="../dashboard/DashboardRoadmap.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary rounded-sm">
+          <span class="w-9 h-9 rounded-sm bg-emerald-primary text-on-emerald-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_on</span>
+          </span>
+          <span class="hidden sm:inline font-headline text-title-lg text-on-emerald-deep" data-design-text-token="title-lg">ExcelMastery</span>
+        </a>
+        <nav aria-label="Main navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../dashboard/DashboardRoadmap.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded-sm bg-emerald-forest text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Roadmap</span>
+          </a>
+          <a href="../practice/PracticeWorkspace.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Practice</span>
+          </a>
+          <a href="../formulas/FormulaLibrary.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Formulas</span>
+          </a>
+          <a href="../profile/PortfolioProfile.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs sm:gap-gutter-md shrink-0">
+        <!-- XP Points Badge -->
+        <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-emerald-primary text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm">2,450 XP</span>
+        </span>
+        <!-- Daily Streak Flame -->
+        <span role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-amber-accent text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm">14 Hari</span>
+        </span>
+        <!-- User Avatar -->
+        <a href="../profile/PortfolioProfile.html" class="flex items-center gap-gutter-sm rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary" aria-label="Profil Nadia Putri">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJFt4re3fC2-xFx9D8L6IxGo4D9DczDDJSLEUi1SIWT0BXLoqet-tC3L0VvyKlkAHQp4YlGo3AjOaiiEgcvBosyrwJ-W5ewVmA7RCVjW3PwxX5WB-aIsMUqxVGF9hAzTEO4KcGjKC1t_i64FWzWECuEtmEC7Z-AOqlI63WxoK8DQPp3AnqjUhn77_ZCaN4BOykshmskLDreqIwKIelwTRqBCd0_sgqNxxc5-w4LbTfGQyf3BKY" alt="Nadia Putri" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-primary" data-stitch-original-src="4f742a780193c256===../../images/avatar_nadia.jpg">
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Hero Progress Card with Emerald Gradient -->
+    <section aria-labelledby="hero-level-title" class="rounded-lg bg-gradient-to-r from-emerald-deep to-emerald-forest text-on-emerald-deep p-gutter-lg sm:p-gutter-xl border border-emerald-forest">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-gutter-xs bg-emerald-primary text-on-emerald-primary px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">
+              Kurikulum 12 Minggu
+            </span>
+            <span class="font-label text-label-md text-mint-tint tabular-nums" data-design-text-token="label-md">Minggu 2 dari 12</span>
+          </div>
+          <h1 id="hero-level-title" class="font-headline text-display-lg-mobile sm:text-display-lg text-on-emerald-deep text-balance" data-design-text-token="display-lg">
+            Level: Beginner (Month 1)
+          </h1>
+          <p class="font-body text-body-lg text-mint-tint max-w-prose text-pretty" data-design-text-token="body-lg">
+            Selesaikan latihan agregasi data minggu ini untuk membuka modul Logika &amp; Kondisi IF.
+          </p>
+        </div>
+
+        <div class="lg:col-span-4 bg-emerald-deep/60 border border-emerald-primary/30 rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-md text-mint-tint" data-design-text-token="label-md">Progres 3 Bulan</span>
+            <span class="font-headline text-title-lg text-on-emerald-deep tabular-nums" data-design-text-token="title-lg">32%</span>
+          </div>
+          <!-- Bright Emerald Linear Progress Bar -->
+          <div class="w-full h-3 bg-emerald-deep rounded-full overflow-hidden border border-emerald-primary/30" role="progressbar" aria-valuenow="32" aria-valuemin="0" aria-valuemax="100" aria-label="Progres belajar Excel">
+            <div class="h-full bg-emerald-primary rounded-full" style="width: 32%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-mint-tint font-body text-body-sm tabular-nums">
+            <span data-design-text-token="body-sm">10 / 32 Latihan</span>
+            <span data-design-text-token="body-sm">+150 XP hari ini</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Tab Selector & Weekly Module Cards -->
+    <section aria-label="Peta Belajar 3 Bulan" class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Peta Belajar 3 Bulan</h2>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Pilih bulan untuk melihat modul mingguan dan status latihan Anda.</p>
+        </div>
+
+        <!-- 3-Tab Selector -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Pilih Bulan Kurikulum" class="inline-flex flex-wrap items-center gap-gutter-xs bg-surface-card border border-border-neutral p-gutter-xs rounded-md">
+            <button role="tab" id="tab-month-1" aria-selected="true" aria-controls="panel-month-1" tabindex="0" onclick="switchMonthTab(&#39;month-1&#39;)" class="month-tab px-gutter-md py-gutter-sm rounded-sm bg-emerald-primary text-on-emerald-primary font-label text-label-lg transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">Month 1: Dasar</span>
+            </button>
+            <button role="tab" id="tab-month-2" aria-selected="false" aria-controls="panel-month-2" tabindex="-1" onclick="switchMonthTab(&#39;month-2&#39;)" class="month-tab px-gutter-md py-gutter-sm rounded-sm text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-lg transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">Month 2: Mahir</span>
+            </button>
+            <button role="tab" id="tab-month-3" aria-selected="false" aria-controls="panel-month-3" tabindex="-1" onclick="switchMonthTab(&#39;month-3&#39;)" class="month-tab px-gutter-md py-gutter-sm rounded-sm text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-lg transition-colors duration-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">Month 3: Expert</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Month 1: Dasar -->
+      <div role="tabpanel" id="panel-month-1" aria-labelledby="tab-month-1" tabindex="0" class="month-panel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <!-- Week 1: Completed -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-emerald-forest" data-design-text-token="label-md">Week 1</span>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-primary text-on-emerald-primary px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-sm">Completed</span>
+              </span>
+            </header>
+            <h3 class="font-headline text-title-lg text-on-surface-card" data-design-text-token="title-lg">Navigasi Sel &amp; Format Data</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Shortcut keyboard, format mata uang Rupiah, tanggal, dan struktur tabel bersih.</p>
+          </div>
+          <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">6/6 Lessons</span>
+            <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Review</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Week 2: In Progress -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card border-2 border-emerald-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-emerald-forest" data-design-text-token="label-md">Week 2</span>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs bg-amber-soft text-on-amber-soft px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">timelapse</span>
+                <span data-design-text-token="label-sm">In Progress</span>
+              </span>
+            </header>
+            <h3 class="font-headline text-title-lg text-on-surface-card" data-design-text-token="title-lg">Fungsi Dasar &amp; Agregasi</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Kuasai SUM, AVERAGE, COUNT, SUMIF, dan referensi sel absolut ($A$1).</p>
+          </div>
+          <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">4/6 Lessons</span>
+            <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Continue Learning</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Week 3: Locked -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 3</span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span>
+                <span data-design-text-token="label-sm">Locked</span>
+              </span>
+            </header>
+            <h3 class="font-headline text-title-lg text-on-surface-card" data-design-text-token="title-lg">Logika IF &amp; Kondisi Ganda</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Otomatisasi keputusan bisnis dengan IF, IFS, AND, OR, dan IFERROR.</p>
+          </div>
+          <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/5 Lessons</span>
+            <button type="button" disabled class="inline-flex items-center justify-center bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">
+              <span data-design-text-token="label-md">Locked</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Week 4: Locked -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 4</span>
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span>
+                <span data-design-text-token="label-sm">Locked</span>
+              </span>
+            </header>
+            <h3 class="font-headline text-title-lg text-on-surface-card" data-design-text-token="title-lg">Data Cleaning &amp; Teks</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Rapikan data berantakan memakai TRIM, PROPER, LEFT, RIGHT, dan TEXTSPLIT.</p>
+          </div>
+          <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/6 Lessons</span>
+            <button type="button" disabled class="inline-flex items-center justify-center bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">
+              <span data-design-text-token="label-md">Locked</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Panel: Month 2: Mahir -->
+      <div role="tabpanel" id="panel-month-2" aria-labelledby="tab-month-2" tabindex="0" hidden class="month-panel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 1</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">VLOOKUP &amp; XLOOKUP Modern</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Gabungkan tabel transaksi dan master produk tanpa error #N/A.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/6 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 2</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">INDEX MATCH &amp; Lookup Ganda</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Pencarian dua arah fleksibel untuk matriks harga dan komisi.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/5 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 3</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">PivotTable &amp; Slicer Interaktif</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Ringkas puluhan ribu baris data penjualan dalam hitungan detik.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/6 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 4</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Conditional Formatting Pro</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Visualisasi anomali stok, KPI merah-hijau, dan data bar otomatis.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/5 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Panel: Month 3: Expert -->
+      <div role="tabpanel" id="panel-month-3" aria-labelledby="tab-month-3" tabindex="0" hidden class="month-panel grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 1</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Dynamic Arrays &amp; FILTER</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Bangun laporan dinamis dengan FILTER, SORT, UNIQUE, dan SEQUENCE.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/6 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 2</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Power Query ETL Workflow</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Gabungkan puluhan file CSV bulanan otomatis tanpa copy-paste manual.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/5 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 3</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Financial Modeling &amp; What-If</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Proyeksi arus kas, Goal Seek, dan analisis sensitivitas bisnis.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/5 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+        <article class="bg-surface-card text-on-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full opacity-90">
+          <div class="flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Week 4</span>
+              <span class="inline-flex items-center gap-gutter-xs bg-locked-surface text-on-locked-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm"><span class="material-symbols-outlined text-label-md" aria-hidden="true">lock</span><span data-design-text-token="label-sm">Locked</span></span>
+            </header>
+            <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Capstone: Executive Dashboard</h3>
+            <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">Proyek akhir merancang dashboard KPI interaktif siap presentasi.</p>
+          </div>
+          <footer class="flex items-center justify-between pt-gutter-sm border-t border-border-neutral">
+            <span class="font-body text-body-sm text-on-surface-muted tabular-nums" data-design-text-token="body-sm">0/4 Lessons</span>
+            <button type="button" disabled class="bg-locked-surface text-on-locked-surface px-gutter-md py-gutter-xs rounded-sm font-label text-label-md cursor-not-allowed">Locked</button>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function switchMonthTab(monthId) {
+      document.querySelectorAll('.month-tab').forEach(btn => {
+        const isTarget = btn.id === 'tab-' + monthId;
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        btn.setAttribute('tabindex', isTarget ? '0' : '-1');
+        if (isTarget) {
+          btn.classList.add('bg-emerald-primary', 'text-on-emerald-primary');
+          btn.classList.remove('text-on-surface-muted', 'hover:bg-mint-soft', 'hover:text-on-mint-soft');
+        } else {
+          btn.classList.remove('bg-emerald-primary', 'text-on-emerald-primary');
+          btn.classList.add('text-on-surface-muted', 'hover:bg-mint-soft', 'hover:text-on-mint-soft');
+        }
+      });
+      document.querySelectorAll('.month-panel').forEach(panel => {
+        if (panel.id === 'panel-' + monthId) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

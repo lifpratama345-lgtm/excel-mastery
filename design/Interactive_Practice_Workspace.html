@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Practice Workspace | ExcelMastery ID</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f1c2c133593209f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'emerald-primary': '#10B981',
+        'on-emerald-primary': '#002113',
+        'emerald-deep': '#064E3B',
+        'on-emerald-deep': '#FFFFFF',
+        'emerald-forest': '#065F46',
+        'on-emerald-forest': '#FFFFFF',
+        'mint-soft': '#ECFDF5',
+        'on-mint-soft': '#064E3B',
+        'mint-tint': '#D1FAE5',
+        'on-mint-tint': '#064E3B',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'on-surface-muted': '#475569',
+        'border-neutral': '#E2E8F0',
+        'amber-soft': '#FEF3C7',
+        'on-amber-soft': '#78350F',
+        'amber-accent': '#F59E0B',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#991B1B',
+        'danger-border': '#FCA5A5',
+        'gold-soft': '#FEF3C7',
+        'on-gold-soft': '#92400E',
+        'gold-accent': '#B45309',
+        'on-gold-accent': '#FFFFFF',
+        'locked-surface': '#F1F5F9',
+        'on-locked-surface': '#475569',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navbar in Deep Emerald (Shell Parity) -->
+  <header class="bg-emerald-deep text-on-emerald-deep sticky top-0 z-30 border-b border-emerald-forest">
+    <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="../dashboard/DashboardRoadmap.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary rounded-sm">
+          <span class="w-9 h-9 rounded-sm bg-emerald-primary text-on-emerald-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_on</span>
+          </span>
+          <span class="hidden sm:inline font-headline text-title-lg text-on-emerald-deep" data-design-text-token="title-lg">ExcelMastery</span>
+        </a>
+        <nav aria-label="Main navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../dashboard/DashboardRoadmap.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Roadmap</span>
+          </a>
+          <a href="../practice/PracticeWorkspace.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded-sm bg-emerald-forest text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Practice</span>
+          </a>
+          <a href="../formulas/FormulaLibrary.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Formulas</span>
+          </a>
+          <a href="../profile/PortfolioProfile.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs sm:gap-gutter-md shrink-0">
+        <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-emerald-primary text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm">2,450 XP</span>
+        </span>
+        <span role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-amber-accent text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm">14 Hari</span>
+        </span>
+        <a href="../profile/PortfolioProfile.html" class="flex items-center gap-gutter-sm rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary" aria-label="Profil Nadia Putri">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJFt4re3fC2-xFx9D8L6IxGo4D9DczDDJSLEUi1SIWT0BXLoqet-tC3L0VvyKlkAHQp4YlGo3AjOaiiEgcvBosyrwJ-W5ewVmA7RCVjW3PwxX5WB-aIsMUqxVGF9hAzTEO4KcGjKC1t_i64FWzWECuEtmEC7Z-AOqlI63WxoK8DQPp3AnqjUhn77_ZCaN4BOykshmskLDreqIwKIelwTRqBCd0_sgqNxxc5-w4LbTfGQyf3BKY" alt="Nadia Putri" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-primary" data-stitch-original-src="4f742a780193c256===../../images/avatar_nadia.jpg">
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Split-Screen Layout: 35% Left Panel / 65% Right Panel on Desktop -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+    <!-- Left Panel (35% -> ~4 cols of 12) -->
+    <section aria-label="Instruksi Latihan" class="lg:col-span-4 bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Module Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-gutter-xs font-label text-label-sm text-emerald-forest">
+          <span data-design-text-token="label-sm">Month 1: Dasar</span>
+          <span aria-hidden="true">/</span>
+          <span data-design-text-token="label-sm">Week 2</span>
+          <span aria-hidden="true">/</span>
+          <span class="text-on-surface-muted" data-design-text-token="label-sm">Latihan 4</span>
+        </nav>
+
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface mb-gutter-xs" data-design-text-token="headline-md">
+            Hitung Total Omzet Cabang Jakarta
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty" data-design-text-token="body-md">
+            Klik sel <code class="font-mono text-mono-sm bg-mint-soft text-on-mint-soft px-gutter-xs rounded-xs">F2</code> lalu tulis rumus <code class="font-mono text-mono-sm bg-mint-soft text-on-mint-soft px-gutter-xs rounded-xs">SUMIF</code> untuk menjumlahkan kolom Omzet (D2:D9) khusus transaksi dari kota <strong>&#34;Jakarta&#34;</strong> (kolom B2:B9).
+          </p>
+        </div>
+
+        <!-- Expected Output Preview Box tinted in Soft Mint -->
+        <div class="bg-mint-soft border border-mint-tint rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-on-mint-soft" data-design-text-token="label-sm">Expected Output (Sel F2)</span>
+            <span class="material-symbols-outlined text-emerald-primary text-title-md" aria-hidden="true">task_alt</span>
+          </div>
+          <p class="font-mono text-mono-md text-emerald-deep tabular-nums" data-design-text-token="mono-md">Rp 28.500.000</p>
+        </div>
+
+        <!-- Collapsible Hint Button -->
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" onclick="toggleHint()" aria-expanded="false" id="hint-toggle-btn" class="inline-flex items-center justify-between w-full px-gutter-md py-gutter-sm bg-surface border border-border-neutral hover:bg-mint-soft rounded-sm font-label text-label-md text-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="inline-flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-amber-accent text-title-md" aria-hidden="true">lightbulb</span>
+              <span data-design-text-token="label-md">Lihat Hint</span>
+            </span>
+            <span class="material-symbols-outlined text-on-surface-muted text-title-md" id="hint-chevron" aria-hidden="true">expand_more</span>
+          </button>
+          <div id="hint-content" hidden class="bg-surface border border-border-neutral rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+            <p class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">
+              Format SUMIF: <code class="font-mono text-mono-sm text-emerald-deep">=SUMIF(range_kriteria, kriteria, range_jumlah)</code>
+            </p>
+            <code class="font-mono text-mono-sm bg-mint-soft text-on-mint-soft px-gutter-sm py-gutter-xs rounded-xs" data-design-text-token="mono-sm">
+              =SUMIF(B2:B9, &#34;Jakarta&#34;, D2:D9)
+            </code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next/Prev Navigation -->
+      <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-md border-t border-border-neutral">
+        <a href="../dashboard/DashboardRoadmap.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm border border-border-neutral bg-surface-card hover:bg-mint-soft text-on-surface rounded-sm font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          <span data-design-text-token="label-md">Prev</span>
+        </a>
+        <span class="font-label text-label-sm text-on-surface-muted tabular-nums" data-design-text-token="label-sm">4 / 6</span>
+        <a href="../formulas/FormulaLibrary.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm border border-emerald-primary bg-mint-soft hover:bg-mint-tint text-on-mint-soft rounded-sm font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Next</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+        </a>
+      </footer>
+    </section>
+
+    <!-- Right Panel (65% -> ~8 cols of 12) -->
+    <section aria-label="Workspace Spreadsheet Interaktif" class="lg:col-span-8 bg-surface-card border border-border-neutral rounded-md overflow-hidden flex flex-col">
+
+      <!-- Realistic Excel Formula Bar (fx) & Run Button -->
+      <div class="p-gutter-md bg-surface border-b border-border-neutral flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+        <div class="flex items-center flex-1 bg-surface-card border border-border-neutral rounded-sm overflow-hidden focus-within:border-emerald-primary focus-within:ring-1 focus-within:ring-emerald-primary">
+          <span id="active-cell-ref" class="px-gutter-md py-gutter-sm bg-surface border-r border-border-neutral font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">F2</span>
+          <span class="px-gutter-sm py-gutter-sm border-r border-border-neutral font-mono text-mono-sm text-emerald-forest italic font-semibold select-none" aria-hidden="true">fx</span>
+          <input id="formula-input" type="text" value="=SUMIF(B2:B9, &#34;Jakarta&#34;, D2:D9)" aria-label="Excel Formula Bar" class="flex-1 border-0 bg-transparent px-gutter-md py-gutter-sm font-mono text-mono-md text-on-surface focus:ring-0">
+        </div>
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="checkFormula()" class="inline-flex items-center justify-center gap-gutter-xs bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-gutter-lg py-gutter-sm rounded-sm font-label text-label-lg transition-colors duration-state-change cursor-pointer shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+          <span data-design-text-token="label-lg">Run &amp; Cek Jawaban</span>
+        </button>
+      </div>
+
+      <!-- Instant Feedback Banner (Success Emerald / Error Soft Red) -->
+      <div id="feedback-success" role="status" class="mx-gutter-md mt-gutter-md p-gutter-md rounded-sm bg-mint-soft border border-emerald-primary text-on-mint-soft flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-emerald-primary text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <div>
+            <p class="font-label text-label-lg text-emerald-deep" data-design-text-token="label-lg">Tepat sekali! Rumus SUMIF Anda benar (+50 XP)</p>
+            <p class="font-body text-body-sm text-on-mint-soft" data-design-text-token="body-sm">Total omzet cabang Jakarta terhitung Rp 28.500.000 dari 4 transaksi.</p>
+          </div>
+        </div>
+        <button type="button" onclick="simulateWrong()" class="font-label text-label-sm text-emerald-forest underline hover:text-emerald-deep shrink-0 cursor-pointer">
+          <span data-design-text-token="label-sm">Simulasi Salah</span>
+        </button>
+      </div>
+
+      <div id="feedback-error" hidden role="status" class="mx-gutter-md mt-gutter-md p-gutter-md rounded-sm bg-danger-soft border border-danger-border text-on-danger-soft flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-on-danger-soft text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">error</span>
+          <div>
+            <p class="font-label text-label-lg text-on-danger-soft" data-design-text-token="label-lg">Rumus belum sesuai</p>
+            <p class="font-body text-body-sm text-on-danger-soft" data-design-text-token="body-sm">Pastikan memakai =SUMIF(B2:B9, &#34;Jakarta&#34;, D2:D9) dengan tanda kutip pada teks kriteria.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Mini-Spreadsheet Grid (Columns A-F, Rows 1-12) -->
+      <div class="p-gutter-md overflow-x-auto">
+        <table class="w-full border-collapse table-fixed min-w-[640px] text-left">
+          <thead>
+            <tr class="bg-surface text-on-surface-muted font-label text-label-sm">
+              <th class="w-10 border border-border-neutral text-center py-gutter-xs" aria-label="Row number"></th>
+              <th class="border border-border-neutral text-center py-gutter-xs">A</th>
+              <th class="border border-border-neutral text-center py-gutter-xs">B</th>
+              <th class="border border-border-neutral text-center py-gutter-xs">C</th>
+              <th class="border border-border-neutral text-center py-gutter-xs">D</th>
+              <th class="border border-border-neutral text-center py-gutter-xs">E</th>
+              <th class="border border-border-neutral text-center py-gutter-xs bg-mint-soft text-emerald-deep">F</th>
+            </tr>
+          </thead>
+          <tbody class="font-body text-body-sm tabular-nums">
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">1</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface">ID_Order</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface">Kota</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface">Kategori</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface">Omzet</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs font-semibold bg-surface">Total_Jakarta</td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">2</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs cursor-pointer" onclick="selectCell(&#39;A2&#39;,&#39;TRX-101&#39;)">TRX-101</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs cursor-pointer" onclick="selectCell(&#39;B2&#39;,&#39;Jakarta&#39;)">Jakarta</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs cursor-pointer" onclick="selectCell(&#39;C2&#39;,&#39;Laptop&#39;)">Laptop</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right cursor-pointer" onclick="selectCell(&#39;D2&#39;,&#39;12500000&#39;)">12.500.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <!-- Active Cell Highlighted with Crisp Emerald Green Border -->
+              <td id="cell-F2" class="border-2 border-emerald-primary bg-mint-soft text-emerald-deep font-mono text-mono-sm font-semibold px-gutter-sm py-gutter-xs text-right cursor-pointer" onclick="selectCell(&#39;F2&#39;,&#39;=SUMIF(B2:B9, &#34;Jakarta&#34;, D2:D9)&#39;)">28.500.000</td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">3</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-102</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Bandung</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Monitor</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">4.200.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">4</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-103</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Jakarta</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Monitor</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">6.000.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">5</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-104</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Surabaya</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Aksesoris</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">1.850.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">6</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-105</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Jakarta</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Aksesoris</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">2.500.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">7</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-106</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Medan</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Laptop</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">9.400.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">8</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-107</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Jakarta</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Laptop</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">7.500.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">9</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">TRX-108</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Bandung</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs">Aksesoris</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs text-right">1.200.000</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">10</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"> </td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">11</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"> </td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+            <tr>
+              <td class="bg-surface border border-border-neutral text-center text-on-surface-muted font-label text-label-sm py-gutter-xs">12</td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"> </td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+              <td class="border border-border-neutral px-gutter-sm py-gutter-xs"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function toggleHint() {
+      const btn = document.getElementById('hint-toggle-btn');
+      const content = document.getElementById('hint-content');
+      const chevron = document.getElementById('hint-chevron');
+      const isHidden = content.hasAttribute('hidden');
+      if (isHidden) {
+        content.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        chevron.textContent = 'expand_less';
+      } else {
+        content.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+        chevron.textContent = 'expand_more';
+      }
+    }
+
+    function selectCell(ref, val) {
+      document.getElementById('active-cell-ref').textContent = ref;
+      document.getElementById('formula-input').value = val;
+    }
+
+    function checkFormula() {
+      const raw = document.getElementById('formula-input').value.trim().toUpperCase().replace(/\s+/g, '');
+      const ok = raw === '=SUMIF(B2:B9,"JAKARTA",D2:D9)';
+      const successBanner = document.getElementById('feedback-success');
+      const errorBanner = document.getElementById('feedback-error');
+      const cellF2 = document.getElementById('cell-F2');
+      if (ok) {
+        successBanner.removeAttribute('hidden');
+        errorBanner.setAttribute('hidden', '');
+        cellF2.textContent = '28.500.000';
+      } else {
+        successBanner.setAttribute('hidden', '');
+        errorBanner.removeAttribute('hidden');
+        cellF2.textContent = '#VALUE!';
+      }
+    }
+
+    function simulateWrong() {
+      document.getElementById('formula-input').value = '=SUM(D2:D9)';
+      checkFormula();
+    }
+  </script>
+
+
+</body></html>

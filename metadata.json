@@ -1,0 +1,6 @@
+{
+  "name": "ExcelMastery ID",
+  "description": "Platform belajar Microsoft Excel 3 bulan dari dasar hingga mahir dengan roadmap terstruktur, workspace spreadsheet interaktif, pustaka rumus, dan portofolio sertifikat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

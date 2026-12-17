@@ -1,0 +1,377 @@
+import {
+  CURRICULUM_MODULES,
+  FORMULA_LIBRARY,
+  PRACTICE_EXERCISES,
+} from '../data/curriculum';
+import { supabase } from '../lib/supabase';
+import {
+  CurriculumModule,
+  FormulaCardItem,
+  FormulaCategory,
+  GridCell,
+  ModuleStatus,
+  MonthId,
+  PracticeExercise,
+} from '../types/excel';
+
+type RawRow = Record<string, unknown>;
+
+function normalizeMonthId(raw: RawRow): MonthId {
+  const val = String(raw.month_id ?? raw.monthId ?? raw.month ?? 'month-1')
+    .toLowerCase()
+    .trim();
+  if (val === '2' || val === 'month-2' || val.includes('2')) return 'month-2';
+  if (val === '3' || val === 'month-3' || val.includes('3')) return 'month-3';
+  return 'month-1';
+}
+
+function normalizeStatus(raw: RawRow): ModuleStatus {
+  const val = String(raw.status ?? 'locked')
+    .toLowerCase()
+    .trim();
+  if (val === 'completed') return 'completed';
+  if (val === 'in_progress' || val === 'in-progress' || val === 'active') {
+    return 'in_progress';
+  }
+  return 'locked';
+}
+
+function normalizeCategory(
+  rawCat: unknown
+): Exclude<FormulaCategory, 'All'> {
+  const val = String(rawCat ?? 'Dasar').trim();
+  const valid: Exclude<FormulaCategory, 'All'>[] = [
+    'Dasar',
+    'Logika',
+    'Lookup',
+    'Teks',
+    'Dynamic Arrays',
+  ];
+  const matched = valid.find((c) => c.toLowerCase() === val.toLowerCase());
+  return matched ?? 'Dasar';
+}
+
+export async function fetchModulesWithFallback(): Promise<{
+  modules: CurriculumModule[];
+  fromSupabase: boolean;
+}> {
+  try {
+    const { data, error } = await supabase.from('modules').select('*');
+    if (error || !data || data.length === 0) {
+      return { modules: CURRICULUM_MODULES, fromSupabase: false };
+    }
+
+    const mapped: CurriculumModule[] = (data as RawRow[]).map((row, idx) => {
+      const id = String(row.id ?? row.slug ?? `module-${idx + 1}`);
+      const fallback = CURRICULUM_MODULES.find((m) => m.id === id);
+
+      const weekNum =
+        typeof row.week_number === 'number'
+          ? row.week_number
+          : typeof row.week === 'number'
+            ? row.week
+            : undefined;
+
+      const exerciseIds = Array.isArray(row.exercise_ids)
+        ? row.exercise_ids.map(String)
+        : Array.isArray(row.exerciseIds)
+          ? row.exerciseIds.map(String)
+          : fallback?.exerciseIds ?? [];
+
+      return {
+        id,
+        monthId: normalizeMonthId(row),
+        weekLabel: String(
+          row.week_label ??
+            row.weekLabel ??
+            (weekNum ? `Week ${weekNum}` : fallback?.weekLabel ?? `Week ${idx + 1}`)
+        ),
+        title: String(row.title ?? fallback?.title ?? 'Modul Excel'),
+        description: String(
+          row.description ?? fallback?.description ?? ''
+        ),
+        totalLessons: Number(
+          row.total_lessons ?? row.totalLessons ?? fallback?.totalLessons ?? 6
+        ),
+        baseCompletedLessons: Number(
+          row.completed_lessons ??
+            row.base_completed_lessons ??
+            row.baseCompletedLessons ??
+            fallback?.baseCompletedLessons ??
+            0
+        ),
+        status: row.status ? normalizeStatus(row) : fallback?.status ?? 'locked',
+        exerciseIds,
+      };
+    });
+
+    return { modules: mapped, fromSupabase: true };
+  } catch {
+    return { modules: CURRICULUM_MODULES, fromSupabase: false };
+  }
+}
+
+export async function fetchExercisesWithFallback(): Promise<{
+  exercises: Record<string, PracticeExercise>;
+  fromSupabase: boolean;
+}> {
+  try {
+    const { data, error } = await supabase.from('exercises').select('*');
+    if (error || !data || data.length === 0) {
+      return { exercises: PRACTICE_EXERCISES, fromSupabase: false };
+    }
+
+    const merged: Record<string, PracticeExercise> = { ...PRACTICE_EXERCISES };
+    const rows = data as RawRow[];
+
+    rows.forEach((row, idx) => {
+      const id = String(row.id ?? row.slug ?? `ex-${idx + 1}`);
+      const fallback = PRACTICE_EXERCISES[id];
+
+      const rawGrid = (row.grid_data ?? row.grid) as
+        | Record<string, GridCell>
+        | undefined;
+      const grid: Record<string, GridCell> =
+        rawGrid && typeof rawGrid === 'object'
+          ? rawGrid
+          : fallback?.grid ?? PRACTICE_EXERCISES['ex-w2-4'].grid;
+
+      const highlightTokens = Array.isArray(row.highlight_tokens)
+        ? row.highlight_tokens.map(String)
+        : Array.isArray(row.highlightTokens)
+          ? row.highlightTokens.map(String)
+          : fallback?.highlightTokens ?? ['F2'];
+
+      merged[id] = {
+        id,
+        moduleId: String(row.module_id ?? row.moduleId ?? fallback?.moduleId ?? 'm1-w2'),
+        monthLabel: String(
+          row.month_label ?? row.monthLabel ?? fallback?.monthLabel ?? 'Month 1: Dasar'
+        ),
+        weekLabel: String(
+          row.week_label ?? row.weekLabel ?? fallback?.weekLabel ?? 'Week 2'
+        ),
+        lessonLabel: String(
+          row.lesson_label ??
+            row.lessonLabel ??
+            row.formula_name ??
+            fallback?.lessonLabel ??
+            `Latihan ${idx + 1}`
+        ),
+        lessonIndex: Number(
+          row.lesson_index ?? row.lessonIndex ?? fallback?.lessonIndex ?? idx + 1
+        ),
+        totalInSet: Number(
+          row.total_in_set ?? row.totalInSet ?? fallback?.totalInSet ?? rows.length
+        ),
+        title: String(row.title ?? fallback?.title ?? 'Latihan Excel'),
+        instruction: String(
+          row.instruction ?? fallback?.instruction ?? ''
+        ),
+        highlightTokens,
+        targetCell: String(
+          row.target_cell ?? row.targetCell ?? fallback?.targetCell ?? 'F2'
+        ),
+        expectedOutputDisplay: String(
+          row.expected_output_display ??
+            row.expected_output ??
+            row.expectedOutputDisplay ??
+            fallback?.expectedOutputDisplay ??
+            ''
+        ),
+        expectedNumericValue:
+          row.expected_numeric_value !== undefined && row.expected_numeric_value !== null
+            ? Number(row.expected_numeric_value)
+            : fallback?.expectedNumericValue,
+        expectedTextValue:
+          row.expected_text_value !== undefined && row.expected_text_value !== null
+            ? String(row.expected_text_value)
+            : fallback?.expectedTextValue,
+        hintExplanation: String(
+          row.hint_explanation ??
+            row.hintExplanation ??
+            fallback?.hintExplanation ??
+            'Gunakan rumus Excel sesuai instruksi:'
+        ),
+        hintFormula: String(
+          row.hint_formula ?? row.hintFormula ?? fallback?.hintFormula ?? ''
+        ),
+        initialFormula: String(
+          row.initial_formula ?? row.initialFormula ?? fallback?.initialFormula ?? ''
+        ),
+        defaultSolved: Boolean(
+          row.default_solved ?? fallback?.defaultSolved ?? false
+        ),
+        successTitle: String(
+          row.success_title ??
+            row.successTitle ??
+            fallback?.successTitle ??
+            'Tepat sekali! Rumus Anda benar'
+        ),
+        successDetail: String(
+          row.success_detail ??
+            row.successDetail ??
+            fallback?.successDetail ??
+            'Hasil perhitungan sesuai dengan expected output.'
+        ),
+        errorDetail: String(
+          row.error_detail ??
+            row.errorDetail ??
+            fallback?.errorDetail ??
+            'Periksa kembali referensi sel dan sintaks rumus Anda.'
+        ),
+        xpReward: Number(
+          row.xp_reward ?? row.xpReward ?? fallback?.xpReward ?? 50
+        ),
+        formatAsNumber:
+          row.format_as_number !== undefined
+            ? Boolean(row.format_as_number)
+            : fallback?.formatAsNumber ?? true,
+        grid,
+        prevExerciseId:
+          (row.prev_exercise_id as string | undefined) ?? fallback?.prevExerciseId,
+        nextExerciseId:
+          (row.next_exercise_id as string | undefined) ?? fallback?.nextExerciseId,
+      };
+    });
+
+    return { exercises: merged, fromSupabase: true };
+  } catch {
+    return { exercises: PRACTICE_EXERCISES, fromSupabase: false };
+  }
+}
+
+export async function fetchFormulasWithFallback(): Promise<{
+  formulas: FormulaCardItem[];
+  fromSupabase: boolean;
+}> {
+  try {
+    const { data, error } = await supabase.from('formula_library').select('*');
+    if (error || !data || data.length === 0) {
+      return { formulas: FORMULA_LIBRARY, fromSupabase: false };
+    }
+
+    const mapped: FormulaCardItem[] = (data as RawRow[]).map((row, idx) => {
+      const id = String(row.id ?? row.slug ?? `formula-${idx + 1}`);
+      const name = String(row.name ?? row.title ?? 'FORMULA');
+      const fallback = FORMULA_LIBRARY.find(
+        (f) => f.id === id || f.name.toLowerCase() === name.toLowerCase()
+      );
+
+      return {
+        id,
+        name,
+        category: normalizeCategory(row.category ?? fallback?.category),
+        description: String(row.description ?? fallback?.description ?? ''),
+        syntax: String(row.syntax ?? fallback?.syntax ?? ''),
+        exerciseId: String(
+          row.exercise_id ??
+            row.exerciseId ??
+            fallback?.exerciseId ??
+            'ex-w2-4'
+        ),
+      };
+    });
+
+    return { formulas: mapped, fromSupabase: true };
+  } catch {
+    return { formulas: FORMULA_LIBRARY, fromSupabase: false };
+  }
+}
+
+export interface RemoteProgressSnapshot {
+  completedExerciseIds: string[];
+  earnedXp: number;
+}
+
+export async function fetchUserProgressFromSupabase(
+  userId: string
+): Promise<RemoteProgressSnapshot | null> {
+  try {
+    const { data, error } = await supabase
+      .from('user_progress')
+      .select('*')
+      .eq('user_id', userId);
+
+    if (error || !data) return null;
+
+    const completedSet = new Set<string>();
+    let xpSum = 0;
+
+    for (const row of data as RawRow[]) {
+      const isDone = row.completed !== false;
+      if (row.exercise_id && isDone) {
+        completedSet.add(String(row.exercise_id));
+      }
+      if (Array.isArray(row.completed_exercise_ids)) {
+        for (const id of row.completed_exercise_ids) {
+          completedSet.add(String(id));
+        }
+      }
+      if (typeof row.xp_earned === 'number') {
+        xpSum += row.xp_earned;
+      } else if (typeof row.xp === 'number') {
+        xpSum = Math.max(xpSum, row.xp);
+      }
+    }
+
+    return {
+      completedExerciseIds: Array.from(completedSet),
+      earnedXp: xpSum,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCompletedExerciseToSupabase(
+  userId: string,
+  exerciseId: string,
+  xpEarned: number,
+  formulaSubmitted: string
+): Promise<boolean> {
+  try {
+    const payload = {
+      user_id: userId,
+      exercise_id: exerciseId,
+      completed: true,
+      xp_earned: xpEarned,
+      formula_submitted: formulaSubmitted,
+      completed_at: new Date().toISOString(),
+    };
+
+    const { error: upsertError } = await supabase
+      .from('user_progress')
+      .upsert(payload, { onConflict: 'user_id,exercise_id' });
+
+    if (!upsertError) return true;
+
+    // Fallback if table has no composite unique constraint on (user_id, exercise_id)
+    const { data: existing } = await supabase
+      .from('user_progress')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('exercise_id', exerciseId)
+      .maybeSingle();
+
+    if (existing?.id) {
+      const { error: updateErr } = await supabase
+        .from('user_progress')
+        .update({
+          completed: true,
+          xp_earned: xpEarned,
+          formula_submitted: formulaSubmitted,
+          completed_at: new Date().toISOString(),
+        })
+        .eq('id', existing.id);
+      return !updateErr;
+    }
+
+    const { error: insertErr } = await supabase
+      .from('user_progress')
+      .insert(payload);
+    return !insertErr;
+  } catch {
+    return false;
+  }
+}

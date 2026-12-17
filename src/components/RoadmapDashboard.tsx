@@ -1,0 +1,284 @@
+import { useState } from 'react';
+import { CheckCircle2, Clock, Lock } from 'lucide-react';
+import { CurriculumModule, MonthId, UserProgress } from '../types/excel';
+
+interface RoadmapDashboardProps {
+  modules: CurriculumModule[];
+  progress: UserProgress;
+  onOpenExercise: (exerciseId: string) => void;
+}
+
+const MONTH_TABS: { id: MonthId; label: string }[] = [
+  { id: 'month-1', label: 'Month 1: Dasar' },
+  { id: 'month-2', label: 'Month 2: Mahir' },
+  { id: 'month-3', label: 'Month 3: Expert' },
+];
+
+export function RoadmapDashboard({
+  modules,
+  progress,
+  onOpenExercise,
+}: RoadmapDashboardProps) {
+  const [selectedMonth, setSelectedMonth] = useState<MonthId>('month-1');
+
+  const extraCompletedCount = progress.completedExerciseIds.filter(
+    (id) => id !== 'ex-w1-1'
+  ).length;
+
+  const totalExercisesDone = Math.min(32, 10 + extraCompletedCount);
+  const progressPercent = Math.min(100, Math.round((totalExercisesDone / 32) * 100));
+
+  const getModuleComputed = (mod: CurriculumModule) => {
+    if (mod.id === 'm1-w2') {
+      const w2Completed = mod.exerciseIds.filter((id) =>
+        progress.completedExerciseIds.includes(id)
+      ).length;
+      const doneCount = mod.baseCompletedLessons + w2Completed;
+      const isDone = doneCount >= mod.totalLessons;
+      return {
+        completedLessons: Math.min(mod.totalLessons, doneCount),
+        status: isDone ? ('completed' as const) : ('in_progress' as const),
+      };
+    }
+    if (mod.id === 'm1-w3') {
+      const w2Mod = modules.find((m) => m.id === 'm1-w2');
+      const w2Done = w2Mod
+        ? w2Mod.exerciseIds.every((id) =>
+            progress.completedExerciseIds.includes(id)
+          )
+        : false;
+      if (w2Done) {
+        const w3Completed = mod.exerciseIds.filter((id) =>
+          progress.completedExerciseIds.includes(id)
+        ).length;
+        return {
+          completedLessons: w3Completed,
+          status: 'in_progress' as const,
+        };
+      }
+    }
+    return {
+      completedLessons: mod.baseCompletedLessons,
+      status: mod.status,
+    };
+  };
+
+  const visibleModules = modules.filter((m) => m.monthId === selectedMonth);
+
+  return (
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+      {/* Hero Progress Card with Emerald Gradient */}
+      <section
+        aria-labelledby="hero-level-title"
+        className="rounded-lg bg-gradient-to-r from-emerald-deep to-emerald-forest text-on-emerald-deep p-6 sm:p-8 border border-emerald-forest"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-8 flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center bg-emerald-primary text-on-emerald-primary px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
+                Kurikulum 12 Minggu
+              </span>
+              <span className="font-label text-xs font-semibold text-mint-tint tabular-nums">
+                Minggu 2 dari 12
+              </span>
+            </div>
+            <h1
+              id="hero-level-title"
+              className="font-headline text-[28px] leading-[36px] sm:text-[36px] sm:leading-[44px] font-extrabold tracking-tight text-on-emerald-deep text-balance"
+            >
+              Level: Beginner (Month 1)
+            </h1>
+            <p className="font-body text-base leading-6 text-mint-tint max-w-prose text-pretty">
+              Selesaikan latihan agregasi data minggu ini untuk membuka modul
+              Logika &amp; Kondisi IF.
+            </p>
+          </div>
+
+          <div className="lg:col-span-4 bg-emerald-deep/60 border border-emerald-primary/30 rounded-md p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-xs font-semibold text-mint-tint">
+                Progres 3 Bulan
+              </span>
+              <span className="font-headline text-lg font-bold text-on-emerald-deep tabular-nums">
+                {progressPercent}%
+              </span>
+            </div>
+            <div
+              className="w-full h-3 bg-emerald-deep rounded-full overflow-hidden border border-emerald-primary/30"
+              role="progressbar"
+              aria-valuenow={progressPercent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progres belajar Excel"
+            >
+              <div
+                className="h-full bg-emerald-primary rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-mint-tint font-body text-[13px] tabular-nums">
+              <span>{totalExercisesDone} / 32 Latihan</span>
+              <span>+{progress.todayXp} XP hari ini</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Tab Selector & Weekly Module Cards */}
+      <section aria-label="Peta Belajar 3 Bulan" className="flex flex-col gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-on-surface">
+              Peta Belajar 3 Bulan
+            </h2>
+            <p className="font-body text-sm text-on-surface-muted">
+              Pilih bulan untuk melihat modul mingguan dan status latihan Anda.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Pilih Bulan Kurikulum"
+            className="inline-flex flex-wrap items-center gap-1 bg-surface-card border border-border-neutral p-1 rounded-md"
+          >
+            {MONTH_TABS.map((tab) => {
+              const isSelected = selectedMonth === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedMonth(tab.id)}
+                  className={`px-4 py-2 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
+                    isSelected
+                      ? 'bg-emerald-primary text-on-emerald-primary'
+                      : 'text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
+        >
+          {visibleModules.map((mod) => {
+            const { completedLessons, status } = getModuleComputed(mod);
+            const isCompleted = status === 'completed';
+            const isInProgress = status === 'in_progress';
+            const isLocked = status === 'locked';
+
+            return (
+              <article
+                key={mod.id}
+                className={`bg-surface-card text-on-surface-card rounded-md p-6 flex flex-col justify-between gap-4 h-full transition-colors ${
+                  isInProgress
+                    ? 'border-2 border-emerald-primary'
+                    : 'border border-border-neutral'
+                } ${isLocked ? 'opacity-90' : ''}`}
+              >
+                <div className="flex flex-col gap-2">
+                  <header className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-label text-xs font-semibold ${
+                        isLocked ? 'text-on-surface-muted' : 'text-emerald-forest'
+                      }`}
+                    >
+                      {mod.weekLabel}
+                    </span>
+
+                    {isCompleted && (
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1 bg-emerald-primary text-on-emerald-primary px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap shrink-0"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Completed</span>
+                      </span>
+                    )}
+
+                    {isInProgress && (
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1 bg-amber-soft text-on-amber-soft px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap shrink-0"
+                      >
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>In Progress</span>
+                      </span>
+                    )}
+
+                    {isLocked && (
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1 bg-locked-surface text-on-locked-surface px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap shrink-0"
+                      >
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Locked</span>
+                      </span>
+                    )}
+                  </header>
+
+                  <h3 className="font-headline text-lg font-semibold leading-[26px] text-on-surface-card">
+                    {mod.title}
+                  </h3>
+                  <p className="font-body text-sm leading-[21px] text-on-surface-muted">
+                    {mod.description}
+                  </p>
+                </div>
+
+                <footer className="flex items-center justify-between gap-2 pt-3 border-t border-border-neutral">
+                  <span className="font-body text-[13px] text-on-surface-muted tabular-nums">
+                    {completedLessons}/{mod.totalLessons} Lessons
+                  </span>
+
+                  {isCompleted && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
+                      }
+                      className="inline-flex items-center justify-center bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-4 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Review
+                    </button>
+                  )}
+
+                  {isInProgress && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenExercise(
+                          mod.id === 'm1-w2'
+                            ? 'ex-w2-4'
+                            : mod.exerciseIds[0] ?? 'ex-w2-4'
+                        )
+                      }
+                      className="inline-flex items-center justify-center bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-4 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Continue Learning
+                    </button>
+                  )}
+
+                  {isLocked && (
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex items-center justify-center bg-locked-surface text-on-locked-surface px-4 py-1.5 rounded-sm font-label text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
+                    >
+                      Locked
+                    </button>
+                  )}
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

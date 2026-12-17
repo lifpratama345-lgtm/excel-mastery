@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formula Library &amp; Cheatsheet | ExcelMastery ID</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f1c2c133593209f3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'emerald-primary': '#10B981',
+        'on-emerald-primary': '#002113',
+        'emerald-deep': '#064E3B',
+        'on-emerald-deep': '#FFFFFF',
+        'emerald-forest': '#065F46',
+        'on-emerald-forest': '#FFFFFF',
+        'mint-soft': '#ECFDF5',
+        'on-mint-soft': '#064E3B',
+        'mint-tint': '#D1FAE5',
+        'on-mint-tint': '#064E3B',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'on-surface-muted': '#475569',
+        'border-neutral': '#E2E8F0',
+        'amber-soft': '#FEF3C7',
+        'on-amber-soft': '#78350F',
+        'amber-accent': '#F59E0B',
+        'danger-soft': '#FEE2E2',
+        'on-danger-soft': '#991B1B',
+        'danger-border': '#FCA5A5',
+        'gold-soft': '#FEF3C7',
+        'on-gold-soft': '#92400E',
+        'gold-accent': '#B45309',
+        'on-gold-accent': '#FFFFFF',
+        'locked-surface': '#F1F5F9',
+        'on-locked-surface': '#475569',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navbar in Deep Emerald (Shell Parity) -->
+  <header class="bg-emerald-deep text-on-emerald-deep sticky top-0 z-30 border-b border-emerald-forest">
+    <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-lg">
+        <a href="../dashboard/DashboardRoadmap.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary rounded-sm">
+          <span class="w-9 h-9 rounded-sm bg-emerald-primary text-on-emerald-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">grid_on</span>
+          </span>
+          <span class="hidden sm:inline font-headline text-title-lg text-on-emerald-deep" data-design-text-token="title-lg">ExcelMastery</span>
+        </a>
+        <nav aria-label="Main navigation" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="../dashboard/DashboardRoadmap.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Roadmap</span>
+          </a>
+          <a href="../practice/PracticeWorkspace.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Practice</span>
+          </a>
+          <a href="../formulas/FormulaLibrary.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded-sm bg-emerald-forest text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Formulas</span>
+          </a>
+          <a href="../profile/PortfolioProfile.html" class="px-gutter-md py-gutter-sm rounded-sm text-mint-tint hover:bg-emerald-forest hover:text-on-emerald-deep font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs sm:gap-gutter-md shrink-0">
+        <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-emerald-primary text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+          <span data-design-text-token="label-sm">2,450 XP</span>
+        </span>
+        <span role="status" class="inline-flex items-center gap-gutter-xs bg-emerald-forest text-on-emerald-forest px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums shrink-0 whitespace-nowrap">
+          <span class="material-symbols-outlined text-amber-accent text-label-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">local_fire_department</span>
+          <span data-design-text-token="label-sm">14 Hari</span>
+        </span>
+        <a href="../profile/PortfolioProfile.html" class="flex items-center gap-gutter-sm rounded-full shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary" aria-label="Profil Nadia Putri">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJFt4re3fC2-xFx9D8L6IxGo4D9DczDDJSLEUi1SIWT0BXLoqet-tC3L0VvyKlkAHQp4YlGo3AjOaiiEgcvBosyrwJ-W5ewVmA7RCVjW3PwxX5WB-aIsMUqxVGF9hAzTEO4KcGjKC1t_i64FWzWECuEtmEC7Z-AOqlI63WxoK8DQPp3AnqjUhn77_ZCaN4BOykshmskLDreqIwKIelwTRqBCd0_sgqNxxc5-w4LbTfGQyf3BKY" alt="Nadia Putri" class="w-9 h-9 rounded-full object-cover border-2 border-emerald-primary" data-stitch-original-src="4f742a780193c256===../../images/avatar_nadia.jpg">
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Header & Search Bar -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface" data-design-text-token="display-lg">
+          Formula Library &amp; Cheatsheet
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-muted max-w-prose" data-design-text-token="body-lg">
+          Referensi cepat rumus Excel paling sering dipakai di dunia kerja, lengkap dengan sintaks dan contoh langsung.
+        </p>
+      </div>
+
+      <div class="w-full md:w-80">
+        <label for="formula-search" class="sr-only">Cari rumus Excel</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-on-surface-muted absolute left-3 text-title-md pointer-events-none" aria-hidden="true">search</span>
+          <input id="formula-search" type="search" oninput="filterFormulas()" placeholder="Cari rumus (mis. XLOOKUP, IF)..." class="w-full pl-10 pr-gutter-md py-gutter-sm bg-surface-card border border-border-neutral rounded-sm font-body text-body-md text-on-surface focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary">
+        </div>
+      </div>
+    </section>
+
+    <!-- Emerald Pill Tabs -->
+    <div data-component-id="tabs-pills" data-component-type="tabs" data-component-variant="horizontal">
+      <div role="tablist" aria-label="Kategori Rumus Excel" class="flex flex-wrap items-center gap-gutter-sm">
+        <button role="tab" aria-selected="true" onclick="selectCategory(&#39;All&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-emerald-primary text-on-emerald-primary font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">All</span>
+        </button>
+        <button role="tab" aria-selected="false" onclick="selectCategory(&#39;Dasar&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">Dasar</span>
+        </button>
+        <button role="tab" aria-selected="false" onclick="selectCategory(&#39;Logika&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">Logika</span>
+        </button>
+        <button role="tab" aria-selected="false" onclick="selectCategory(&#39;Lookup&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">Lookup</span>
+        </button>
+        <button role="tab" aria-selected="false" onclick="selectCategory(&#39;Teks&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">Teks</span>
+        </button>
+        <button role="tab" aria-selected="false" onclick="selectCategory(&#39;Dynamic Arrays&#39;, this)" class="pill-tab px-gutter-md py-gutter-xs rounded-full bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft font-label text-label-md transition-colors duration-state-change cursor-pointer">
+          <span data-design-text-token="label-md">Dynamic Arrays</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Formula Card Grid -->
+    <section id="formula-grid" aria-label="Daftar Rumus Excel" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+      <!-- Card 1: XLOOKUP -->
+      <article data-category="Lookup" data-name="XLOOKUP" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">XLOOKUP</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Lookup</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Mencari nilai pada suatu rentang atau array lalu mengembalikan hasil yang sesuai dari kolom mana saja.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=XLOOKUP(lookup, array, return, [if_not_found])</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- Card 2: SUMIFS -->
+      <article data-category="Dasar" data-name="SUMIFS" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">SUMIFS</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Dasar</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Menjumlahkan nilai sel secara otomatis berdasarkan satu atau lebih kriteria kondisi tertentu.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=SUMIFS(sum_range, criteria_range1, criteria1)</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- Card 3: IFERROR -->
+      <article data-category="Logika" data-name="IFERROR" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">IFERROR</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Logika</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Menangkap pesan error (#N/A, #DIV/0!) dan menggantinya dengan nilai atau teks yang lebih rapi.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=IFERROR(value, value_if_error)</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- Card 4: FILTER -->
+      <article data-category="Dynamic Arrays" data-name="FILTER" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">FILTER</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Dynamic Arrays</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Menyaring baris data secara dinamis sesuai kondisi tanpa perlu menyentuh tombol filter manual.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=FILTER(array, include, [if_empty])</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- Card 5: TEXTJOIN -->
+      <article data-category="Teks" data-name="TEXTJOIN" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">TEXTJOIN</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Teks</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Menggabungkan teks dari beberapa sel sekaligus dengan pemisah khusus dan melewati sel kosong.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=TEXTJOIN(delimiter, ignore_empty, text1)</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+      <!-- Card 6: INDEX MATCH -->
+      <article data-category="Lookup" data-name="INDEX MATCH" class="formula-card bg-surface-card border border-border-neutral rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+        <div class="flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-emerald-deep" data-design-text-token="headline-md">INDEX MATCH</h2>
+            <span class="bg-mint-tint text-on-mint-tint px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Lookup</span>
+          </header>
+          <p class="font-body text-body-md text-on-surface-muted" data-design-text-token="body-md">
+            Kombinasi klasik dua arah untuk mencari posisi baris dan kolom secara fleksibel di semua versi Excel.
+          </p>
+          <div class="bg-mint-soft text-on-mint-soft rounded-sm p-gutter-sm overflow-x-auto">
+            <code class="font-mono text-mono-sm whitespace-nowrap" data-design-text-token="mono-sm">=INDEX(array, MATCH(lookup_val, col, 0))</code>
+          </div>
+        </div>
+        <footer class="pt-gutter-sm border-t border-border-neutral flex justify-end">
+          <a href="../practice/PracticeWorkspace.html" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-gutter-md py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Coba di Playground</span>
+          </a>
+        </footer>
+      </article>
+
+    </section>
+
+  </main>
+
+  <script>
+    let activeCategory = 'All';
+
+    function selectCategory(cat, btnEl) {
+      activeCategory = cat;
+      document.querySelectorAll('.pill-tab').forEach(btn => {
+        const isTarget = btn === btnEl;
+        btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        if (isTarget) {
+          btn.classList.add('bg-emerald-primary', 'text-on-emerald-primary');
+          btn.classList.remove('bg-surface-card', 'border', 'border-border-neutral', 'text-on-surface-muted');
+        } else {
+          btn.classList.remove('bg-emerald-primary', 'text-on-emerald-primary');
+          btn.classList.add('bg-surface-card', 'border', 'border-border-neutral', 'text-on-surface-muted');
+        }
+      });
+      filterFormulas();
+    }
+
+    function filterFormulas() {
+      const q = document.getElementById('formula-search').value.trim().toLowerCase();
+      document.querySelectorAll('.formula-card').forEach(card => {
+        const cat = card.getAttribute('data-category');
+        const text = card.textContent.toLowerCase();
+        const matchesCat = activeCategory === 'All' || cat === activeCategory;
+        const matchesQuery = !q || text.includes(q);
+        if (matchesCat && matchesQuery) {
+          card.removeAttribute('hidden');
+        } else {
+          card.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>
