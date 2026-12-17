@@ -64,7 +64,7 @@ export function PracticeWorkspace({
   );
   const [hintOpen, setHintOpen] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<FeedbackState>(
-    exercise.defaultSolved ? 'success' : 'idle'
+    completedExerciseIds.includes(exercise.id) ? 'success' : 'idle'
   );
   const [evaluatedOutput, setEvaluatedOutput] = useState<string | null>(null);
   const [lastEarnedXp, setLastEarnedXp] = useState<number | null>(null);
@@ -82,7 +82,7 @@ export function PracticeWorkspace({
     setLastEarnedXp(null);
 
     const alreadyDone = completedExerciseIds.includes(nextEx.id);
-    if (nextEx.defaultSolved || (alreadyDone && nextEx.initialFormula)) {
+    if (alreadyDone) {
       setFeedback('success');
     } else {
       setFeedback('idle');

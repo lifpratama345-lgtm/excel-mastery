@@ -29,53 +29,68 @@ import {
   UserProgress,
 } from './types/excel';
 
-const STORAGE_KEY = 'excelmastery_id_progress_v1';
-
-const DEFAULT_PROGRESS: UserProgress = {
-  xp: 2450,
-  todayXp: 150,
-  streakDays: 14,
-  completedExerciseIds: ['ex-w1-1'],
-  totalAttempts: 17,
-  correctAttempts: 16,
+const EMPTY_PROGRESS: UserProgress = {
+  xp: 0,
+  todayXp: 0,
+  streakDays: 0,
+  completedExerciseIds: [],
+  totalAttempts: 0,
+  correctAttempts: 0,
 };
 
-function loadProgress(): UserProgress {
+const GUARD_AUTH_MESSAGE =
+  'Silakan masuk atau daftar akun untuk mulai latihan dan menyimpan progresmu.';
+
+function getAttemptsStorageKey(userId: string): string {
+  return `excelmastery_id_attempts_v1_${userId}`;
+}
+
+function loadUserAttemptStats(userId: string): {
+  totalAttempts: number;
+  correctAttempts: number;
+} {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PROGRESS;
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    const raw = window.localStorage.getItem(getAttemptsStorageKey(userId));
+    if (!raw) return { totalAttempts: 0, correctAttempts: 0 };
+    const parsed = JSON.parse(raw) as {
+      totalAttempts?: unknown;
+      correctAttempts?: unknown;
+    };
     return {
-      xp: typeof parsed.xp === 'number' ? parsed.xp : DEFAULT_PROGRESS.xp,
-      todayXp:
-        typeof parsed.todayXp === 'number'
-          ? parsed.todayXp
-          : DEFAULT_PROGRESS.todayXp,
-      streakDays:
-        typeof parsed.streakDays === 'number'
-          ? parsed.streakDays
-          : DEFAULT_PROGRESS.streakDays,
-      completedExerciseIds: Array.isArray(parsed.completedExerciseIds)
-        ? parsed.completedExerciseIds
-        : DEFAULT_PROGRESS.completedExerciseIds,
       totalAttempts:
-        typeof parsed.totalAttempts === 'number'
-          ? parsed.totalAttempts
-          : DEFAULT_PROGRESS.totalAttempts,
+        typeof parsed.totalAttempts === 'number' ? parsed.totalAttempts : 0,
       correctAttempts:
-        typeof parsed.correctAttempts === 'number'
-          ? parsed.correctAttempts
-          : DEFAULT_PROGRESS.correctAttempts,
+        typeof parsed.correctAttempts === 'number' ? parsed.correctAttempts : 0,
     };
   } catch {
-    return DEFAULT_PROGRESS;
+    return { totalAttempts: 0, correctAttempts: 0 };
   }
+}
+
+function saveUserAttemptStats(
+  userId: string,
+  totalAttempts: number,
+  correctAttempts: number
+): void {
+  try {
+    window.localStorage.setItem(
+      getAttemptsStorageKey(userId),
+      JSON.stringify({ totalAttempts, correctAttempts })
+    );
+  } catch {
+    // Ignore storage quota errors in restricted frames
+  }
+}
+
+interface PendingDestination {
+  screen: AppScreen;
+  exerciseId?: string;
 }
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<AppScreen>('roadmap');
   const [activeExerciseId, setActiveExerciseId] = useState<string>('ex-w2-4');
-  const [progress, setProgress] = useState<UserProgress>(loadProgress);
+  const [progress, setProgress] = useState<UserProgress>(EMPTY_PROGRESS);
 
   const [modules, setModules] = useState<CurriculumModule[]>(CURRICULUM_MODULES);
   const [exercises, setExercises] =
@@ -86,6 +101,11 @@ export default function App() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [profileFullName, setProfileFullName] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authPromptMessage, setAuthPromptMessage] = useState<string | null>(
+    null
+  );
+  const [pendingDestination, setPendingDestination] =
+    useState<PendingDestination | null>(null);
 
   // Load curriculum modules, exercises, and formula library from Supabase (with automatic fallback)
   useEffect(() => {
@@ -113,10 +133,16 @@ export default function App() {
 
     const syncUserRemoteState = async (currentUser: User | null) => {
       if (!currentUser) {
+        setProgress(EMPTY_PROGRESS);
         setAvatarUrl(null);
         setProfileFullName(null);
+        setActiveScreen((prev) =>
+          prev === 'practice' || prev === 'profile' ? 'roadmap' : prev
+        );
         return;
       }
+
+      setProgress(EMPTY_PROGRESS);
 
       const [remote, profile] = await Promise.all([
         fetchUserProgressFromSupabase(currentUser.id),
@@ -128,28 +154,25 @@ export default function App() {
       setAvatarUrl(profile.avatarUrl);
       setProfileFullName(profile.fullName);
 
-      if (remote) {
-        setProgress((prev) => {
-          const mergedIds = Array.from(
-            new Set([
-              ...prev.completedExerciseIds,
-              ...remote.completedExerciseIds,
-            ])
-          );
-          const newlySyncedIds = remote.completedExerciseIds.filter(
-            (id) => !prev.completedExerciseIds.includes(id)
-          );
-          const bonusXp =
-            newlySyncedIds.length > 0
-              ? Math.max(0, remote.earnedXp - (prev.xp - DEFAULT_PROGRESS.xp))
-              : 0;
-          return {
-            ...prev,
-            xp: prev.xp + bonusXp,
-            completedExerciseIds: mergedIds,
-          };
-        });
-      }
+      const completedIds = remote?.completedExerciseIds ?? [];
+      const savedAttempts = loadUserAttemptStats(currentUser.id);
+      const totalAttempts = Math.max(
+        savedAttempts.totalAttempts,
+        completedIds.length
+      );
+      const correctAttempts = Math.max(
+        savedAttempts.correctAttempts,
+        completedIds.length
+      );
+
+      setProgress({
+        xp: remote?.earnedXp ?? 0,
+        todayXp: remote?.todayXp ?? 0,
+        streakDays: remote?.streakDays ?? 0,
+        completedExerciseIds: completedIds,
+        totalAttempts,
+        correctAttempts,
+      });
     };
 
     supabase.auth.getSession().then(({ data }) => {
@@ -174,21 +197,51 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Ignore storage quota errors in restricted frames
+  const openProtectedAuthModal = (destination: PendingDestination) => {
+    setPendingDestination(destination);
+    setAuthPromptMessage(GUARD_AUTH_MESSAGE);
+    setAuthModalOpen(true);
+  };
+
+  const handleOpenLoginModal = () => {
+    setPendingDestination(null);
+    setAuthPromptMessage(null);
+    setAuthModalOpen(true);
+  };
+
+  const handleCloseAuthModal = () => {
+    setAuthModalOpen(false);
+    setAuthPromptMessage(null);
+    setPendingDestination(null);
+  };
+
+  const handleAuthSuccess = () => {
+    setAuthPromptMessage(null);
+    if (pendingDestination) {
+      if (pendingDestination.exerciseId) {
+        setActiveExerciseId(pendingDestination.exerciseId);
+      }
+      setActiveScreen(pendingDestination.screen);
+      setPendingDestination(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [progress]);
+  };
 
   const handleOpenExercise = (exerciseId: string) => {
+    if (!user) {
+      openProtectedAuthModal({ screen: 'practice', exerciseId });
+      return;
+    }
     setActiveExerciseId(exerciseId);
     setActiveScreen('practice');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNavigate = (screen: AppScreen) => {
+    if ((screen === 'practice' || screen === 'profile') && !user) {
+      openProtectedAuthModal({ screen });
+      return;
+    }
     setActiveScreen(screen);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -196,8 +249,12 @@ export default function App() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setProgress(EMPTY_PROGRESS);
     setAvatarUrl(null);
     setProfileFullName(null);
+    setActiveScreen((prev) =>
+      prev === 'practice' || prev === 'profile' ? 'roadmap' : prev
+    );
   };
 
   const handleExerciseAttempt = (
@@ -206,6 +263,8 @@ export default function App() {
     xpReward: number,
     formulaSubmitted: string
   ) => {
+    if (!user) return;
+
     setProgress((prev) => {
       const alreadyCompleted = prev.completedExerciseIds.includes(exerciseId);
       const earnedXp = isCorrect && !alreadyCompleted ? xpReward : 0;
@@ -213,18 +272,24 @@ export default function App() {
         isCorrect && !alreadyCompleted
           ? [...prev.completedExerciseIds, exerciseId]
           : prev.completedExerciseIds;
+      const nextTotalAttempts = prev.totalAttempts + 1;
+      const nextCorrectAttempts = prev.correctAttempts + (isCorrect ? 1 : 0);
+
+      saveUserAttemptStats(user.id, nextTotalAttempts, nextCorrectAttempts);
 
       return {
         ...prev,
         xp: prev.xp + earnedXp,
         todayXp: prev.todayXp + earnedXp,
+        streakDays:
+          prev.streakDays === 0 && isCorrect ? 1 : prev.streakDays,
         completedExerciseIds: nextCompleted,
-        totalAttempts: prev.totalAttempts + 1,
-        correctAttempts: prev.correctAttempts + (isCorrect ? 1 : 0),
+        totalAttempts: nextTotalAttempts,
+        correctAttempts: nextCorrectAttempts,
       };
     });
 
-    if (isCorrect && user) {
+    if (isCorrect) {
       saveCompletedExerciseToSupabase(
         user.id,
         exerciseId,
@@ -234,37 +299,43 @@ export default function App() {
     }
   };
 
-  const userDisplayName =
-    profileFullName ||
-    (user?.user_metadata?.full_name as string | undefined) ||
-    (user?.email ? user.email.split('@')[0] : null);
+  const isAuthenticated = Boolean(user);
 
-  const navbarDisplayName = userDisplayName || 'Nadia Putri';
+  const userDisplayName = user
+    ? profileFullName ||
+      (user.user_metadata?.full_name as string | undefined) ||
+      (user.email ? user.email.split('@')[0] : 'Pengguna')
+    : null;
+
+  const navbarDisplayName = userDisplayName || 'Pengguna';
 
   return (
     <div className="bg-surface text-on-surface font-body min-h-screen flex flex-col">
       <Navbar
         activeScreen={activeScreen}
         onNavigate={handleNavigate}
-        xp={progress.xp}
-        streakDays={progress.streakDays}
+        xp={isAuthenticated ? progress.xp : 0}
+        streakDays={isAuthenticated ? progress.streakDays : 0}
         userEmail={user?.email ?? null}
         userDisplayName={navbarDisplayName}
-        avatarUrl={avatarUrl}
-        onOpenAuth={() => setAuthModalOpen(true)}
+        avatarUrl={isAuthenticated ? avatarUrl : null}
+        onOpenAuth={handleOpenLoginModal}
         onSignOut={handleSignOut}
       />
 
       <main className="flex-1 flex flex-col">
-        {activeScreen === 'roadmap' && (
+        {(activeScreen === 'roadmap' ||
+          ((activeScreen === 'practice' || activeScreen === 'profile') &&
+            !isAuthenticated)) && (
           <RoadmapDashboard
             modules={modules}
             progress={progress}
+            isAuthenticated={isAuthenticated}
             onOpenExercise={handleOpenExercise}
           />
         )}
 
-        {activeScreen === 'practice' && (
+        {activeScreen === 'practice' && isAuthenticated && (
           <PracticeWorkspace
             exercises={exercises}
             exerciseId={activeExerciseId}
@@ -281,8 +352,9 @@ export default function App() {
           />
         )}
 
-        {activeScreen === 'profile' && (
+        {activeScreen === 'profile' && isAuthenticated && (
           <PortfolioProfile
+            modules={modules}
             progress={progress}
             userId={user?.id ?? null}
             userDisplayName={userDisplayName}
@@ -290,7 +362,7 @@ export default function App() {
             avatarUrl={avatarUrl}
             onAvatarUpdated={setAvatarUrl}
             onGoToRoadmap={() => handleNavigate('roadmap')}
-            onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenAuth={handleOpenLoginModal}
           />
         )}
       </main>
@@ -301,8 +373,11 @@ export default function App() {
 
       <AuthModal
         isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
+        promptMessage={authPromptMessage}
+        onClose={handleCloseAuthModal}
+        onSuccess={handleAuthSuccess}
       />
     </div>
   );
 }
+

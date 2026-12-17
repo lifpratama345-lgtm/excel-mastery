@@ -282,6 +282,39 @@ export async function fetchFormulasWithFallback(): Promise<{
 export interface RemoteProgressSnapshot {
   completedExerciseIds: string[];
   earnedXp: number;
+  todayXp: number;
+  streakDays: number;
+}
+
+function getLocalDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function calculateStreakDays(activeDateKeys: Set<string>, hasAnyCompleted: boolean): number {
+  if (activeDateKeys.size === 0) {
+    return hasAnyCompleted ? 1 : 0;
+  }
+
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+
+  const todayKey = getLocalDateKey(cursor);
+  if (!activeDateKeys.has(todayKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+    if (!activeDateKeys.has(getLocalDateKey(cursor))) {
+      return 1;
+    }
+  }
+
+  let streak = 0;
+  while (activeDateKeys.has(getLocalDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
 }
 
 export async function fetchUserProgressFromSupabase(
@@ -296,28 +329,60 @@ export async function fetchUserProgressFromSupabase(
     if (error || !data) return null;
 
     const completedSet = new Set<string>();
-    let xpSum = 0;
+    const xpByExercise = new Map<string, number>();
+    const activeDates = new Set<string>();
+    const todayKey = getLocalDateKey(new Date());
+    let todayXp = 0;
+    let legacyTotalXp = 0;
 
     for (const row of data as RawRow[]) {
       const isDone = row.completed !== false;
       if (row.exercise_id && isDone) {
-        completedSet.add(String(row.exercise_id));
+        const exId = String(row.exercise_id);
+        completedSet.add(exId);
+
+        const rowXp = typeof row.xp_earned === 'number' ? row.xp_earned : 0;
+        const prevXp = xpByExercise.get(exId) ?? 0;
+        if (rowXp > prevXp) {
+          xpByExercise.set(exId, rowXp);
+        }
+
+        if (typeof row.completed_at === 'string') {
+          const parsed = new Date(row.completed_at);
+          if (!Number.isNaN(parsed.getTime())) {
+            const dateKey = getLocalDateKey(parsed);
+            activeDates.add(dateKey);
+            if (dateKey === todayKey && rowXp > prevXp) {
+              todayXp += rowXp - prevXp;
+            }
+          }
+        }
       }
+
       if (Array.isArray(row.completed_exercise_ids)) {
         for (const id of row.completed_exercise_ids) {
           completedSet.add(String(id));
         }
       }
-      if (typeof row.xp_earned === 'number') {
-        xpSum += row.xp_earned;
-      } else if (typeof row.xp === 'number') {
-        xpSum = Math.max(xpSum, row.xp);
+
+      if (typeof row.xp === 'number') {
+        legacyTotalXp = Math.max(legacyTotalXp, row.xp);
       }
     }
 
+    let summedXp = 0;
+    for (const val of xpByExercise.values()) {
+      summedXp += val;
+    }
+
+    const earnedXp = Math.max(summedXp, legacyTotalXp);
+    const streakDays = calculateStreakDays(activeDates, completedSet.size > 0);
+
     return {
       completedExerciseIds: Array.from(completedSet),
-      earnedXp: xpSum,
+      earnedXp,
+      todayXp,
+      streakDays,
     };
   } catch {
     return null;
@@ -550,6 +615,114 @@ export async function uploadProfileAvatar(
     return {
       success: false,
       errorMessage: 'Terjadi gangguan jaringan saat mengunggah foto profil.',
+    };
+  }
+}
+
+export interface AvatarDeleteResult {
+  success: boolean;
+  errorMessage?: string;
+}
+
+function extractStoragePathFromPublicUrl(
+  publicUrl: string | null | undefined,
+  userId: string
+): string | null {
+  if (!publicUrl) return null;
+  try {
+    const parsed = new URL(publicUrl);
+    const marker = '/storage/v1/object/public/avatars/';
+    const idx = parsed.pathname.indexOf(marker);
+    if (idx !== -1) {
+      const extracted = decodeURIComponent(
+        parsed.pathname.slice(idx + marker.length)
+      );
+      if (extracted.startsWith(`${userId}/`)) {
+        return extracted;
+      }
+    }
+  } catch {
+    // Ignore malformed URLs
+  }
+  return null;
+}
+
+export async function deleteProfileAvatar(
+  userId: string,
+  currentAvatarUrl?: string | null
+): Promise<AvatarDeleteResult> {
+  try {
+    const pathsToRemove = new Set<string>();
+
+    const extractedPath = extractStoragePathFromPublicUrl(
+      currentAvatarUrl,
+      userId
+    );
+    if (extractedPath) {
+      pathsToRemove.add(extractedPath);
+    }
+
+    const { data: listedFiles } = await supabase.storage
+      .from('avatars')
+      .list(userId);
+    if (Array.isArray(listedFiles)) {
+      for (const item of listedFiles) {
+        if (item.name) {
+          pathsToRemove.add(`${userId}/${item.name}`);
+        }
+      }
+    }
+
+    if (pathsToRemove.size === 0) {
+      for (const ext of ALLOWED_IMAGE_EXT) {
+        pathsToRemove.add(`${userId}/avatar.${ext}`);
+      }
+    }
+
+    if (pathsToRemove.size > 0) {
+      const { error: removeError } = await supabase.storage
+        .from('avatars')
+        .remove(Array.from(pathsToRemove));
+
+      if (removeError) {
+        return {
+          success: false,
+          errorMessage: `Gagal menghapus file foto dari penyimpanan: ${removeError.message}`,
+        };
+      }
+    }
+
+    const { data: updatedById, error: updateByIdError } = await supabase
+      .from('profiles')
+      .update({ avatar_url: null })
+      .eq('id', userId)
+      .select('id');
+
+    if (updateByIdError || !updatedById || updatedById.length === 0) {
+      const { data: updatedByUserId, error: updateByUserIdError } =
+        await supabase
+          .from('profiles')
+          .update({ avatar_url: null })
+          .eq('user_id', userId)
+          .select('user_id');
+
+      const idMatched = !updateByIdError && Boolean(updatedById?.length);
+      const userIdMatched =
+        !updateByUserIdError && Boolean(updatedByUserId?.length);
+
+      if (!idMatched && !userIdMatched && updateByIdError && updateByUserIdError) {
+        return {
+          success: false,
+          errorMessage: `Foto terhapus, namun gagal memperbarui tabel profiles: ${updateByIdError.message}`,
+        };
+      }
+    }
+
+    return { success: true };
+  } catch {
+    return {
+      success: false,
+      errorMessage: 'Terjadi gangguan jaringan saat menghapus foto profil.',
     };
   }
 }

@@ -1,16 +1,30 @@
 import { FormEvent, useState } from 'react';
-import { AlertCircle, CheckCircle2, Lock, Mail, User, X } from 'lucide-react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  Lock,
+  Mail,
+  User,
+  X,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface AuthModalProps {
   isOpen: boolean;
+  promptMessage?: string | null;
   onClose: () => void;
   onSuccess?: () => void;
 }
 
 type AuthMode = 'login' | 'register';
 
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({
+  isOpen,
+  promptMessage,
+  onClose,
+  onSuccess,
+}: AuthModalProps) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -117,6 +131,19 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         </div>
 
         <div className="p-6 flex flex-col gap-5">
+          {promptMessage && (
+            <div
+              role="status"
+              className="p-3 rounded-sm bg-mint-soft border border-emerald-primary text-on-mint-soft flex items-start gap-2 text-xs font-body"
+            >
+              <Info
+                className="w-4 h-4 text-emerald-primary shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>{promptMessage}</span>
+            </div>
+          )}
+
           {/* Login / Register Switcher */}
           <div
             role="tablist"
@@ -199,7 +226,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Nadia Putri"
+                    placeholder="Nama lengkap Anda"
                     className="w-full pl-9 pr-3 py-2 bg-surface-card border border-border-neutral rounded-sm font-body text-sm text-on-surface focus:outline-none focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary"
                   />
                 </div>

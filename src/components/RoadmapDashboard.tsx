@@ -5,6 +5,7 @@ import { CurriculumModule, MonthId, UserProgress } from '../types/excel';
 interface RoadmapDashboardProps {
   modules: CurriculumModule[];
   progress: UserProgress;
+  isAuthenticated: boolean;
   onOpenExercise: (exerciseId: string) => void;
 }
 
@@ -17,51 +18,73 @@ const MONTH_TABS: { id: MonthId; label: string }[] = [
 export function RoadmapDashboard({
   modules,
   progress,
+  isAuthenticated,
   onOpenExercise,
 }: RoadmapDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<MonthId>('month-1');
 
-  const extraCompletedCount = progress.completedExerciseIds.filter(
-    (id) => id !== 'ex-w1-1'
-  ).length;
+  const completedIds = isAuthenticated ? progress.completedExerciseIds : [];
+  const totalExercisesDone = Math.min(32, completedIds.length);
+  const progressPercent = Math.min(
+    100,
+    Math.round((totalExercisesDone / 32) * 100)
+  );
+  const todayXp = isAuthenticated ? progress.todayXp : 0;
 
-  const totalExercisesDone = Math.min(32, 10 + extraCompletedCount);
-  const progressPercent = Math.min(100, Math.round((totalExercisesDone / 32) * 100));
-
-  const getModuleComputed = (mod: CurriculumModule) => {
-    if (mod.id === 'm1-w2') {
-      const w2Completed = mod.exerciseIds.filter((id) =>
-        progress.completedExerciseIds.includes(id)
-      ).length;
-      const doneCount = mod.baseCompletedLessons + w2Completed;
-      const isDone = doneCount >= mod.totalLessons;
+  const getModuleComputed = (mod: CurriculumModule, modIndex: number) => {
+    if (!isAuthenticated) {
       return {
-        completedLessons: Math.min(mod.totalLessons, doneCount),
-        status: isDone ? ('completed' as const) : ('in_progress' as const),
+        completedLessons: 0,
+        status:
+          modIndex === 0 ? ('in_progress' as const) : ('locked' as const),
       };
     }
-    if (mod.id === 'm1-w3') {
-      const w2Mod = modules.find((m) => m.id === 'm1-w2');
-      const w2Done = w2Mod
-        ? w2Mod.exerciseIds.every((id) =>
-            progress.completedExerciseIds.includes(id)
-          )
-        : false;
-      if (w2Done) {
-        const w3Completed = mod.exerciseIds.filter((id) =>
-          progress.completedExerciseIds.includes(id)
-        ).length;
-        return {
-          completedLessons: w3Completed,
-          status: 'in_progress' as const,
-        };
-      }
+
+    const doneInModule = mod.exerciseIds.filter((id) =>
+      completedIds.includes(id)
+    ).length;
+
+    if (mod.exerciseIds.length > 0 && doneInModule >= mod.exerciseIds.length) {
+      return {
+        completedLessons: mod.totalLessons,
+        status: 'completed' as const,
+      };
     }
+
+    if (doneInModule > 0) {
+      return {
+        completedLessons: Math.min(mod.totalLessons, doneInModule),
+        status: 'in_progress' as const,
+      };
+    }
+
+    const prevMod = modIndex > 0 ? modules[modIndex - 1] : null;
+    const prevDone =
+      prevMod &&
+      prevMod.exerciseIds.length > 0 &&
+      prevMod.exerciseIds.every((id) => completedIds.includes(id));
+
+    if (modIndex === 0 || prevDone) {
+      return {
+        completedLessons: 0,
+        status: 'in_progress' as const,
+      };
+    }
+
     return {
-      completedLessons: mod.baseCompletedLessons,
-      status: mod.status,
+      completedLessons: 0,
+      status: 'locked' as const,
     };
   };
+
+  const completedModulesCount = isAuthenticated
+    ? modules.filter(
+        (m) =>
+          m.exerciseIds.length > 0 &&
+          m.exerciseIds.every((id) => completedIds.includes(id))
+      ).length
+    : 0;
+  const activeWeekNumber = Math.min(12, completedModulesCount + 1);
 
   const visibleModules = modules.filter((m) => m.monthId === selectedMonth);
 
@@ -79,7 +102,7 @@ export function RoadmapDashboard({
                 Kurikulum 12 Minggu
               </span>
               <span className="font-label text-xs font-semibold text-mint-tint tabular-nums">
-                Minggu 2 dari 12
+                Minggu {activeWeekNumber} dari 12
               </span>
             </div>
             <h1
@@ -118,7 +141,7 @@ export function RoadmapDashboard({
             </div>
             <div className="flex items-center justify-between text-mint-tint font-body text-[13px] tabular-nums">
               <span>{totalExercisesDone} / 32 Latihan</span>
-              <span>+{progress.todayXp} XP hari ini</span>
+              <span>+{todayXp} XP hari ini</span>
             </div>
           </div>
         </div>
@@ -168,7 +191,11 @@ export function RoadmapDashboard({
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
         >
           {visibleModules.map((mod) => {
-            const { completedLessons, status } = getModuleComputed(mod);
+            const globalIdx = modules.findIndex((m) => m.id === mod.id);
+            const { completedLessons, status } = getModuleComputed(
+              mod,
+              globalIdx === -1 ? 0 : globalIdx
+            );
             const isCompleted = status === 'completed';
             const isInProgress = status === 'in_progress';
             const isLocked = status === 'locked';

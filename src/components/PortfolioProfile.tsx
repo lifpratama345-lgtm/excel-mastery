@@ -13,27 +13,37 @@ import {
   Lock,
   LogIn,
   Target,
+  Trash2,
   X,
   Zap,
 } from 'lucide-react';
 import { MINI_PROJECT_BADGES } from '../data/curriculum';
-import { uploadProfileAvatar } from '../services/supabaseData';
-import { MiniProjectBadge, UserProgress } from '../types/excel';
+import {
+  deleteProfileAvatar,
+  uploadProfileAvatar,
+} from '../services/supabaseData';
+import {
+  CurriculumModule,
+  MiniProjectBadge,
+  UserProgress,
+} from '../types/excel';
 import { generateSpreadsheetDownload } from '../utils/formulaEvaluator';
 import { UserAvatar } from './UserAvatar';
 
 interface PortfolioProfileProps {
+  modules: CurriculumModule[];
   progress: UserProgress;
   userId: string | null;
   userDisplayName: string | null;
   userEmail: string | null;
   avatarUrl: string | null;
-  onAvatarUpdated: (newUrl: string) => void;
+  onAvatarUpdated: (newUrl: string | null) => void;
   onGoToRoadmap: () => void;
   onOpenAuth: () => void;
 }
 
 export function PortfolioProfile({
+  modules,
   progress,
   userId,
   userDisplayName,
@@ -45,25 +55,48 @@ export function PortfolioProfile({
 }: PortfolioProfileProps) {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
 
+  const isAvatarBusy = isUploading || isDeleting;
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const extraDone = progress.completedExerciseIds.filter(
-    (id) => id !== 'ex-w1-1'
-  ).length;
-  const totalDone = Math.min(32, 10 + extraDone);
+  const totalDone = Math.min(32, progress.completedExerciseIds.length);
   const progressPercent = Math.min(100, Math.round((totalDone / 32) * 100));
 
   const accuracyPct =
     progress.totalAttempts > 0
-      ? ((progress.correctAttempts / progress.totalAttempts) * 100).toFixed(1)
-      : '94.2';
+      ? Number(
+          ((progress.correctAttempts / progress.totalAttempts) * 100).toFixed(1)
+        ).toString()
+      : progress.completedExerciseIds.length > 0
+        ? '100'
+        : '0';
 
-  const displayName = userDisplayName || 'Nadia Putri';
+  const totalModulesCount = modules.length || 12;
+  const completedModulesCount = modules.filter(
+    (mod) =>
+      mod.exerciseIds.length > 0 &&
+      mod.exerciseIds.every((id) => progress.completedExerciseIds.includes(id))
+  ).length;
+  const remainingModulesCount = Math.max(
+    0,
+    totalModulesCount - completedModulesCount
+  );
+
+  const levelBadgeLabel =
+    completedModulesCount >= 8
+      ? 'Expert (Month 3)'
+      : completedModulesCount >= 4
+        ? 'Intermediate (Month 2)'
+        : 'Beginner (Month 1)';
+
+  const displayName =
+    userDisplayName || (userEmail ? userEmail.split('@')[0] : 'Pengguna');
 
   const handleDownload = (badge: MiniProjectBadge) => {
     generateSpreadsheetDownload(
@@ -121,6 +154,41 @@ export function PortfolioProfile({
     }
   };
 
+  const handleDeleteAvatarClick = async () => {
+    setUploadStatus(null);
+    if (!userId) {
+      setUploadStatus({
+        type: 'error',
+        message:
+          'Silakan masuk ke akun Anda terlebih dahulu untuk menghapus foto profil.',
+      });
+      onOpenAuth();
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      const result = await deleteProfileAvatar(userId, avatarUrl);
+      if (!result.success) {
+        setUploadStatus({
+          type: 'error',
+          message:
+            result.errorMessage ??
+            'Gagal menghapus foto profil. Silakan coba lagi.',
+        });
+        return;
+      }
+
+      onAvatarUpdated(null);
+      setUploadStatus({
+        type: 'success',
+        message: 'Foto profil berhasil dihapus dan dikembalikan ke inisial.',
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 sm:gap-8">
       {/* Learner Identity Header */}
@@ -135,9 +203,11 @@ export function PortfolioProfile({
                 size="lg"
               />
 
-              {isUploading && (
+              {isAvatarBusy && (
                 <div
-                  aria-label="Mengunggah foto profil"
+                  aria-label={
+                    isDeleting ? 'Menghapus foto profil' : 'Mengunggah foto profil'
+                  }
                   className="absolute inset-0 rounded-full bg-emerald-deep/65 flex items-center justify-center"
                 >
                   <Loader2
@@ -150,12 +220,12 @@ export function PortfolioProfile({
               <button
                 type="button"
                 onClick={handleEditAvatarClick}
-                disabled={isUploading}
+                disabled={isAvatarBusy}
                 title="Edit Foto Profil"
                 aria-label="Edit Foto Profil"
                 className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-deep text-on-emerald-deep border-2 border-surface-card hover:bg-emerald-forest disabled:opacity-60 flex items-center justify-center transition-colors cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary"
               >
-                {isUploading ? (
+                {isAvatarBusy ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 ) : (
                   <Camera className="w-3.5 h-3.5" aria-hidden="true" />
@@ -178,22 +248,35 @@ export function PortfolioProfile({
                   {displayName}
                 </h1>
                 <span className="bg-mint-tint text-on-mint-tint px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
-                  Beginner (Month 1)
+                  {levelBadgeLabel}
                 </span>
               </div>
               <p className="font-body text-sm text-on-surface-muted break-words">
                 {userEmail
                   ? `Tersinkronisasi dengan Supabase (${userEmail})`
-                  : 'Finance & Operations Track • Bergabung Oktober 2026'}
+                  : 'Akun ExcelMastery'}
               </p>
-              <button
-                type="button"
-                onClick={handleEditAvatarClick}
-                disabled={isUploading}
-                className="self-start font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer disabled:opacity-60 mt-0.5"
-              >
-                {isUploading ? 'Mengunggah foto...' : 'Edit Foto Profil'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3 mt-0.5">
+                <button
+                  type="button"
+                  onClick={handleEditAvatarClick}
+                  disabled={isAvatarBusy}
+                  className="font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer disabled:opacity-60"
+                >
+                  {isUploading ? 'Mengunggah foto...' : 'Edit Foto Profil'}
+                </button>
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteAvatarClick}
+                    disabled={isAvatarBusy}
+                    className="inline-flex items-center gap-1 font-label text-xs font-semibold text-on-surface-muted hover:text-on-danger-soft underline cursor-pointer disabled:opacity-60"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isDeleting ? 'Menghapus...' : 'Hapus Foto'}</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -294,7 +377,7 @@ export function PortfolioProfile({
             </span>
           </header>
           <p className="font-headline text-[28px] leading-[36px] font-bold text-emerald-deep tabular-nums">
-            5 / 12
+            {completedModulesCount} / {totalModulesCount}
           </p>
         </article>
 
@@ -400,7 +483,11 @@ export function PortfolioProfile({
             <header className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 bg-gold-accent text-on-gold-accent px-2.5 py-1 rounded-full font-label text-xs font-semibold tabular-nums whitespace-nowrap">
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Locked • {progressPercent}%</span>
+                <span>
+                  {remainingModulesCount === 0
+                    ? 'Unlocked • 100%'
+                    : `Locked • ${progressPercent}%`}
+                </span>
               </span>
               <span className="font-mono text-xs text-gold-soft">
                 ID: EM-2026-0842
@@ -425,7 +512,9 @@ export function PortfolioProfile({
 
             <footer className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-body text-[13px] text-mint-tint tabular-nums">
-                7 minggu tersisa untuk klaim
+                {remainingModulesCount === 0
+                  ? 'Semua modul telah diselesaikan!'
+                  : `${remainingModulesCount} minggu tersisa untuk klaim`}
               </span>
               <button
                 type="button"

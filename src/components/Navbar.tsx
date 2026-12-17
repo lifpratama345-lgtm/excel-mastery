@@ -118,18 +118,20 @@ export function Navbar({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => onNavigate('profile')}
-            aria-label={`Profil ${userDisplayName}`}
-            className="flex items-center justify-center rounded-full shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary min-w-[40px] min-h-[40px]"
-          >
-            <UserAvatar
-              avatarUrl={avatarUrl}
-              displayName={userDisplayName}
-              size="sm"
-            />
-          </button>
+          {userEmail && (
+            <button
+              type="button"
+              onClick={() => onNavigate('profile')}
+              aria-label={`Profil ${userDisplayName}`}
+              className="flex items-center justify-center rounded-full shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary min-w-[40px] min-h-[40px]"
+            >
+              <UserAvatar
+                avatarUrl={avatarUrl}
+                displayName={userDisplayName}
+                size="sm"
+              />
+            </button>
+          )}
         </div>
       </div>
 
