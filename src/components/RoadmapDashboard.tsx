@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock, Lock } from 'lucide-react';
+import { CheckCircle2, Clock, Lock, Play } from 'lucide-react';
 import { CurriculumModule, MonthId, UserProgress } from '../types/excel';
 
 interface RoadmapDashboardProps {
@@ -14,6 +14,8 @@ const MONTH_TABS: { id: MonthId; label: string }[] = [
   { id: 'month-2', label: 'Month 2: Mahir' },
   { id: 'month-3', label: 'Month 3: Expert' },
 ];
+
+type ComputedModuleStatus = 'ready' | 'in_progress' | 'completed' | 'locked';
 
 export function RoadmapDashboard({
   modules,
@@ -31,12 +33,14 @@ export function RoadmapDashboard({
   );
   const todayXp = isAuthenticated ? progress.todayXp : 0;
 
-  const getModuleComputed = (mod: CurriculumModule, modIndex: number) => {
+  const getModuleComputed = (
+    mod: CurriculumModule,
+    modIndex: number
+  ): { completedLessons: number; status: ComputedModuleStatus } => {
     if (!isAuthenticated) {
       return {
         completedLessons: 0,
-        status:
-          modIndex === 0 ? ('in_progress' as const) : ('locked' as const),
+        status: modIndex === 0 ? 'ready' : 'locked',
       };
     }
 
@@ -47,14 +51,14 @@ export function RoadmapDashboard({
     if (mod.exerciseIds.length > 0 && doneInModule >= mod.exerciseIds.length) {
       return {
         completedLessons: mod.totalLessons,
-        status: 'completed' as const,
+        status: 'completed',
       };
     }
 
     if (doneInModule > 0) {
       return {
         completedLessons: Math.min(mod.totalLessons, doneInModule),
-        status: 'in_progress' as const,
+        status: 'in_progress',
       };
     }
 
@@ -67,13 +71,13 @@ export function RoadmapDashboard({
     if (modIndex === 0 || prevDone) {
       return {
         completedLessons: 0,
-        status: 'in_progress' as const,
+        status: 'ready',
       };
     }
 
     return {
       completedLessons: 0,
-      status: 'locked' as const,
+      status: 'locked',
     };
   };
 
@@ -89,14 +93,14 @@ export function RoadmapDashboard({
   const visibleModules = modules.filter((m) => m.monthId === selectedMonth);
 
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8 min-w-0">
       {/* Hero Progress Card with Emerald Gradient */}
       <section
         aria-labelledby="hero-level-title"
         className="rounded-lg bg-gradient-to-r from-emerald-deep to-emerald-forest text-on-emerald-deep p-6 sm:p-8 border border-emerald-forest"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-8 flex flex-col gap-2">
+          <div className="lg:col-span-8 flex flex-col gap-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center bg-emerald-primary text-on-emerald-primary px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
                 Kurikulum 12 Minggu
@@ -117,7 +121,7 @@ export function RoadmapDashboard({
             </p>
           </div>
 
-          <div className="lg:col-span-4 bg-emerald-deep/60 border border-emerald-primary/30 rounded-md p-4 flex flex-col gap-2">
+          <div className="lg:col-span-4 bg-emerald-deep/60 border border-emerald-primary/30 rounded-md p-4 flex flex-col gap-2 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-label text-xs font-semibold text-mint-tint">
                 Progres 3 Bulan
@@ -148,9 +152,12 @@ export function RoadmapDashboard({
       </section>
 
       {/* 3-Tab Selector & Weekly Module Cards */}
-      <section aria-label="Peta Belajar 3 Bulan" className="flex flex-col gap-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+      <section
+        aria-label="Peta Belajar 3 Bulan"
+        className="flex flex-col gap-6 min-w-0"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 min-w-0">
+          <div className="min-w-0">
             <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-on-surface">
               Peta Belajar 3 Bulan
             </h2>
@@ -162,7 +169,7 @@ export function RoadmapDashboard({
           <div
             role="tablist"
             aria-label="Pilih Bulan Kurikulum"
-            className="inline-flex flex-wrap items-center gap-1 bg-surface-card border border-border-neutral p-1 rounded-md w-full sm:w-auto"
+            className="flex flex-wrap sm:inline-flex items-center gap-1 bg-surface-card border border-border-neutral p-1 rounded-md w-full lg:w-auto max-w-full shrink-0"
           >
             {MONTH_TABS.map((tab) => {
               const isSelected = selectedMonth === tab.id;
@@ -173,7 +180,7 @@ export function RoadmapDashboard({
                   type="button"
                   aria-selected={isSelected}
                   onClick={() => setSelectedMonth(tab.id)}
-                  className={`flex-1 sm:flex-none min-h-[42px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-sm font-label text-xs sm:text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
+                  className={`flex-1 sm:flex-none min-h-[40px] sm:min-h-0 px-3 py-2 rounded-sm font-label text-xs sm:text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
                     isSelected
                       ? 'bg-emerald-primary text-on-emerald-primary'
                       : 'text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft'
@@ -188,7 +195,7 @@ export function RoadmapDashboard({
 
         <div
           role="tabpanel"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"
         >
           {visibleModules.map((mod) => {
             const globalIdx = modules.findIndex((m) => m.id === mod.id);
@@ -198,19 +205,20 @@ export function RoadmapDashboard({
             );
             const isCompleted = status === 'completed';
             const isInProgress = status === 'in_progress';
+            const isReady = status === 'ready';
             const isLocked = status === 'locked';
 
             return (
               <article
                 key={mod.id}
-                className={`bg-surface-card text-on-surface-card rounded-md p-6 flex flex-col justify-between gap-4 h-full transition-colors ${
-                  isInProgress
+                className={`min-w-0 bg-surface-card text-on-surface-card rounded-md p-5 flex flex-col justify-between gap-4 h-full transition-colors ${
+                  isInProgress || isReady
                     ? 'border-2 border-emerald-primary'
                     : 'border border-border-neutral'
                 } ${isLocked ? 'opacity-90' : ''}`}
               >
-                <div className="flex flex-col gap-2">
-                  <header className="flex items-center justify-between gap-2">
+                <div className="flex flex-col gap-2 min-w-0">
+                  <header className="flex items-center justify-between gap-2 flex-wrap">
                     <span
                       className={`font-label text-xs font-semibold ${
                         isLocked ? 'text-on-surface-muted' : 'text-emerald-forest'
@@ -239,6 +247,16 @@ export function RoadmapDashboard({
                       </span>
                     )}
 
+                    {isReady && (
+                      <span
+                        role="status"
+                        className="inline-flex items-center gap-1 bg-mint-soft text-on-mint-soft border border-mint-tint px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap shrink-0"
+                      >
+                        <Play className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>Siap Dimulai</span>
+                      </span>
+                    )}
+
                     {isLocked && (
                       <span
                         role="status"
@@ -259,7 +277,7 @@ export function RoadmapDashboard({
                 </div>
 
                 <footer className="flex items-center justify-between gap-2 pt-3 border-t border-border-neutral">
-                  <span className="font-body text-[13px] text-on-surface-muted tabular-nums">
+                  <span className="font-body text-[13px] text-on-surface-muted tabular-nums whitespace-nowrap">
                     {completedLessons}/{mod.totalLessons} Lessons
                   </span>
 
@@ -269,7 +287,7 @@ export function RoadmapDashboard({
                       onClick={() =>
                         onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
                       }
-                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Review
                     </button>
@@ -285,9 +303,21 @@ export function RoadmapDashboard({
                             : mod.exerciseIds[0] ?? 'ex-w2-4'
                         )
                       }
-                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      Continue Learning
+                      Lanjutkan
+                    </button>
+                  )}
+
+                  {isReady && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
+                      }
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Mulai Belajar
                     </button>
                   )}
 
@@ -295,7 +325,7 @@ export function RoadmapDashboard({
                     <button
                       type="button"
                       disabled
-                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-locked-surface text-on-locked-surface px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-locked-surface text-on-locked-surface px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
                     >
                       Locked
                     </button>
@@ -309,3 +339,4 @@ export function RoadmapDashboard({
     </div>
   );
 }
+
