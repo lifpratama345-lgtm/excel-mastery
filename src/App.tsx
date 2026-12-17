@@ -5,6 +5,7 @@ import { FormulaLibrary } from './components/FormulaLibrary';
 import { Navbar } from './components/Navbar';
 import { PortfolioProfile } from './components/PortfolioProfile';
 import { PracticeWorkspace } from './components/PracticeWorkspace';
+import { PromoFooter } from './components/PromoFooter';
 import { RoadmapDashboard } from './components/RoadmapDashboard';
 import {
   CURRICULUM_MODULES,
@@ -16,6 +17,7 @@ import {
   fetchExercisesWithFallback,
   fetchFormulasWithFallback,
   fetchModulesWithFallback,
+  fetchUserProfileData,
   fetchUserProgressFromSupabase,
   saveCompletedExerciseToSupabase,
 } from './services/supabaseData';
@@ -81,6 +83,8 @@ export default function App() {
   const [formulas, setFormulas] = useState<FormulaCardItem[]>(FORMULA_LIBRARY);
 
   const [user, setUser] = useState<User | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [profileFullName, setProfileFullName] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   // Load curriculum modules, exercises, and formula library from Supabase (with automatic fallback)
@@ -103,39 +107,56 @@ export default function App() {
     };
   }, []);
 
-  // Sync Supabase Auth session & load remote user_progress
+  // Sync Supabase Auth session, user profile avatar, & remote user_progress
   useEffect(() => {
     let mounted = true;
 
-    const syncRemoteProgress = async (currentUser: User | null) => {
-      if (!currentUser) return;
-      const remote = await fetchUserProgressFromSupabase(currentUser.id);
-      if (!mounted || !remote) return;
+    const syncUserRemoteState = async (currentUser: User | null) => {
+      if (!currentUser) {
+        setAvatarUrl(null);
+        setProfileFullName(null);
+        return;
+      }
 
-      setProgress((prev) => {
-        const mergedIds = Array.from(
-          new Set([...prev.completedExerciseIds, ...remote.completedExerciseIds])
-        );
-        const newlySyncedIds = remote.completedExerciseIds.filter(
-          (id) => !prev.completedExerciseIds.includes(id)
-        );
-        const bonusXp =
-          newlySyncedIds.length > 0
-            ? Math.max(0, remote.earnedXp - (prev.xp - DEFAULT_PROGRESS.xp))
-            : 0;
-        return {
-          ...prev,
-          xp: prev.xp + bonusXp,
-          completedExerciseIds: mergedIds,
-        };
-      });
+      const [remote, profile] = await Promise.all([
+        fetchUserProgressFromSupabase(currentUser.id),
+        fetchUserProfileData(currentUser.id),
+      ]);
+
+      if (!mounted) return;
+
+      setAvatarUrl(profile.avatarUrl);
+      setProfileFullName(profile.fullName);
+
+      if (remote) {
+        setProgress((prev) => {
+          const mergedIds = Array.from(
+            new Set([
+              ...prev.completedExerciseIds,
+              ...remote.completedExerciseIds,
+            ])
+          );
+          const newlySyncedIds = remote.completedExerciseIds.filter(
+            (id) => !prev.completedExerciseIds.includes(id)
+          );
+          const bonusXp =
+            newlySyncedIds.length > 0
+              ? Math.max(0, remote.earnedXp - (prev.xp - DEFAULT_PROGRESS.xp))
+              : 0;
+          return {
+            ...prev,
+            xp: prev.xp + bonusXp,
+            completedExerciseIds: mergedIds,
+          };
+        });
+      }
     };
 
     supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       const sessionUser = data.session?.user ?? null;
       setUser(sessionUser);
-      syncRemoteProgress(sessionUser);
+      syncUserRemoteState(sessionUser);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange(
@@ -143,7 +164,7 @@ export default function App() {
         if (!mounted) return;
         const sessionUser = session?.user ?? null;
         setUser(sessionUser);
-        syncRemoteProgress(sessionUser);
+        syncUserRemoteState(sessionUser);
       }
     );
 
@@ -175,6 +196,8 @@ export default function App() {
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setAvatarUrl(null);
+    setProfileFullName(null);
   };
 
   const handleExerciseAttempt = (
@@ -212,8 +235,11 @@ export default function App() {
   };
 
   const userDisplayName =
+    profileFullName ||
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.email ? user.email.split('@')[0] : null);
+
+  const navbarDisplayName = userDisplayName || 'Nadia Putri';
 
   return (
     <div className="bg-surface text-on-surface font-body min-h-screen flex flex-col">
@@ -223,6 +249,8 @@ export default function App() {
         xp={progress.xp}
         streakDays={progress.streakDays}
         userEmail={user?.email ?? null}
+        userDisplayName={navbarDisplayName}
+        avatarUrl={avatarUrl}
         onOpenAuth={() => setAuthModalOpen(true)}
         onSignOut={handleSignOut}
       />
@@ -256,13 +284,20 @@ export default function App() {
         {activeScreen === 'profile' && (
           <PortfolioProfile
             progress={progress}
+            userId={user?.id ?? null}
             userDisplayName={userDisplayName}
             userEmail={user?.email ?? null}
+            avatarUrl={avatarUrl}
+            onAvatarUpdated={setAvatarUrl}
             onGoToRoadmap={() => handleNavigate('roadmap')}
             onOpenAuth={() => setAuthModalOpen(true)}
           />
         )}
       </main>
+
+      <PromoFooter
+        variant={activeScreen === 'profile' ? 'banner' : 'footer'}
+      />
 
       <AuthModal
         isOpen={authModalOpen}

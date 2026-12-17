@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Flame, LayoutGrid, LogIn, LogOut, Zap } from 'lucide-react';
 import { AppScreen } from '../types/excel';
-import avatarNadia from '/src/assets/images/avatar_nadia_1797497500653.jpg';
+import { UserAvatar } from './UserAvatar';
 
 interface NavbarProps {
   activeScreen: AppScreen;
@@ -9,6 +8,8 @@ interface NavbarProps {
   xp: number;
   streakDays: number;
   userEmail: string | null;
+  userDisplayName: string;
+  avatarUrl: string | null;
   onOpenAuth: () => void;
   onSignOut: () => void;
 }
@@ -26,11 +27,11 @@ export function Navbar({
   xp,
   streakDays,
   userEmail,
+  userDisplayName,
+  avatarUrl,
   onOpenAuth,
   onSignOut,
 }: NavbarProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-
   return (
     <header className="bg-emerald-deep text-on-emerald-deep sticky top-0 z-30 border-b border-emerald-forest">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -120,22 +121,14 @@ export function Navbar({
           <button
             type="button"
             onClick={() => onNavigate('profile')}
-            aria-label="Profil Pengguna"
+            aria-label={`Profil ${userDisplayName}`}
             className="flex items-center justify-center rounded-full shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary min-w-[40px] min-h-[40px]"
           >
-            {imgFailed ? (
-              <span className="w-9 h-9 rounded-full bg-emerald-primary text-on-emerald-primary font-headline text-xs font-bold flex items-center justify-center border-2 border-emerald-primary">
-                NP
-              </span>
-            ) : (
-              <img
-                src={avatarNadia}
-                alt="Nadia Putri"
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="w-9 h-9 rounded-full object-cover border-2 border-emerald-primary"
-              />
-            )}
+            <UserAvatar
+              avatarUrl={avatarUrl}
+              displayName={userDisplayName}
+              size="sm"
+            />
           </button>
         </div>
       </div>

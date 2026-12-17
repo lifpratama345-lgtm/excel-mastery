@@ -1,39 +1,56 @@
-import { useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Award,
   BadgeCheck,
+  Camera,
   Check,
   CheckCircle2,
   Download,
   FileCheck2,
   Flame,
+  Loader2,
   Lock,
   LogIn,
   Target,
+  X,
   Zap,
 } from 'lucide-react';
 import { MINI_PROJECT_BADGES } from '../data/curriculum';
+import { uploadProfileAvatar } from '../services/supabaseData';
 import { MiniProjectBadge, UserProgress } from '../types/excel';
 import { generateSpreadsheetDownload } from '../utils/formulaEvaluator';
-import avatarNadia from '/src/assets/images/avatar_nadia_1797497500653.jpg';
+import { UserAvatar } from './UserAvatar';
 
 interface PortfolioProfileProps {
   progress: UserProgress;
+  userId: string | null;
   userDisplayName: string | null;
   userEmail: string | null;
+  avatarUrl: string | null;
+  onAvatarUpdated: (newUrl: string) => void;
   onGoToRoadmap: () => void;
   onOpenAuth: () => void;
 }
 
 export function PortfolioProfile({
   progress,
+  userId,
   userDisplayName,
   userEmail,
+  avatarUrl,
+  onAvatarUpdated,
   onGoToRoadmap,
   onOpenAuth,
 }: PortfolioProfileProps) {
-  const [imgFailed, setImgFailed] = useState(false);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const extraDone = progress.completedExerciseIds.filter(
     (id) => id !== 'ex-w1-1'
@@ -61,60 +78,177 @@ export function PortfolioProfile({
     }, 2200);
   };
 
+  const handleEditAvatarClick = () => {
+    setUploadStatus(null);
+    if (!userId) {
+      setUploadStatus({
+        type: 'error',
+        message:
+          'Silakan masuk ke akun Anda terlebih dahulu untuk mengunggah foto profil.',
+      });
+      onOpenAuth();
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !userId) return;
+
+    setUploadStatus(null);
+    setIsUploading(true);
+    try {
+      const result = await uploadProfileAvatar(userId, file);
+      if (!result.success || !result.avatarUrl) {
+        setUploadStatus({
+          type: 'error',
+          message:
+            result.errorMessage ??
+            'Gagal memperbarui foto profil. Silakan coba lagi.',
+        });
+        return;
+      }
+
+      onAvatarUpdated(result.avatarUrl);
+      setUploadStatus({
+        type: 'success',
+        message: 'Foto profil berhasil diperbarui!',
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6 sm:gap-8">
       {/* Learner Identity Header */}
-      <section className="bg-surface-card border border-border-neutral rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          {imgFailed ? (
-            <span className="w-16 h-16 rounded-full bg-emerald-primary text-on-emerald-primary font-headline text-xl font-bold flex items-center justify-center border-2 border-emerald-primary shrink-0">
-              {displayName.slice(0, 2).toUpperCase()}
-            </span>
-          ) : (
-            <img
-              src={avatarNadia}
-              alt={displayName}
-              referrerPolicy="no-referrer"
-              onError={() => setImgFailed(true)}
-              className="w-16 h-16 rounded-full object-cover border-2 border-emerald-primary shrink-0"
-            />
-          )}
-          <div className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-headline text-[28px] leading-[36px] font-bold tracking-tight text-on-surface">
-                {displayName}
-              </h1>
-              <span className="bg-mint-tint text-on-mint-tint px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
-                Beginner (Month 1)
-              </span>
+      <section className="bg-surface-card border border-border-neutral rounded-lg p-6 flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            {/* Avatar + Edit Foto Profil Camera Button */}
+            <div className="relative shrink-0">
+              <UserAvatar
+                avatarUrl={avatarUrl}
+                displayName={displayName}
+                size="lg"
+              />
+
+              {isUploading && (
+                <div
+                  aria-label="Mengunggah foto profil"
+                  className="absolute inset-0 rounded-full bg-emerald-deep/65 flex items-center justify-center"
+                >
+                  <Loader2
+                    className="w-5 h-5 text-white animate-spin"
+                    aria-hidden="true"
+                  />
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleEditAvatarClick}
+                disabled={isUploading}
+                title="Edit Foto Profil"
+                aria-label="Edit Foto Profil"
+                className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-emerald-deep text-on-emerald-deep border-2 border-surface-card hover:bg-emerald-forest disabled:opacity-60 flex items-center justify-center transition-colors cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary"
+              >
+                {isUploading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                onChange={handleFileChange}
+                className="hidden"
+                aria-hidden="true"
+              />
             </div>
-            <p className="font-body text-sm text-on-surface-muted">
-              {userEmail
-                ? `Tersinkronisasi dengan Supabase (${userEmail})`
-                : 'Finance & Operations Track • Bergabung Oktober 2026'}
-            </p>
+
+            <div className="flex flex-col gap-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-headline text-[24px] leading-[32px] sm:text-[28px] sm:leading-[36px] font-bold tracking-tight text-on-surface">
+                  {displayName}
+                </h1>
+                <span className="bg-mint-tint text-on-mint-tint px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
+                  Beginner (Month 1)
+                </span>
+              </div>
+              <p className="font-body text-sm text-on-surface-muted break-words">
+                {userEmail
+                  ? `Tersinkronisasi dengan Supabase (${userEmail})`
+                  : 'Finance & Operations Track • Bergabung Oktober 2026'}
+              </p>
+              <button
+                type="button"
+                onClick={handleEditAvatarClick}
+                disabled={isUploading}
+                className="self-start font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer disabled:opacity-60 mt-0.5"
+              >
+                {isUploading ? 'Mengunggah foto...' : 'Edit Foto Profil'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
+            {!userEmail && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 border border-emerald-primary bg-mint-soft text-emerald-deep hover:bg-mint-tint px-4 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+              >
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>Sinkronkan Akun</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onGoToRoadmap}
+              className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-[44px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-6 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+            >
+              Lanjutkan Roadmap
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
-          {!userEmail && (
+        {/* Upload Feedback Notification */}
+        {uploadStatus && (
+          <div
+            role="status"
+            className={`p-3.5 rounded-sm border flex items-center justify-between gap-3 text-xs sm:text-sm font-body ${
+              uploadStatus.type === 'success'
+                ? 'bg-mint-soft border-emerald-primary text-on-mint-soft'
+                : 'bg-danger-soft border-danger-border text-on-danger-soft'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              {uploadStatus.type === 'success' ? (
+                <CheckCircle2
+                  className="w-4 h-4 text-emerald-primary shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{uploadStatus.message}</span>
+            </div>
             <button
               type="button"
-              onClick={onOpenAuth}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 border border-emerald-primary bg-mint-soft text-emerald-deep hover:bg-mint-tint px-4 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+              onClick={() => setUploadStatus(null)}
+              aria-label="Tutup notifikasi"
+              className="p-1 rounded-xs hover:bg-black/5 cursor-pointer shrink-0"
             >
-              <LogIn className="w-4 h-4" aria-hidden="true" />
-              <span>Sinkronkan Akun</span>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
-          )}
-          <button
-            type="button"
-            onClick={onGoToRoadmap}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-[44px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-6 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
-          >
-            Lanjutkan Roadmap
-          </button>
-        </div>
+          </div>
+        )}
       </section>
 
       {/* User Stats Overview (4 KPI Cards) */}

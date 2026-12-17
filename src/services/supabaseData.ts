@@ -375,3 +375,182 @@ export async function saveCompletedExerciseToSupabase(
     return false;
   }
 }
+
+export interface UserProfileRecord {
+  avatarUrl: string | null;
+  fullName: string | null;
+}
+
+export function isSafeHttpUrl(url: string | null | undefined): url is string {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchUserProfileData(
+  userId: string
+): Promise<UserProfileRecord> {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('avatar_url, full_name')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (!error && data) {
+      const url = typeof data.avatar_url === 'string' ? data.avatar_url : null;
+      const name = typeof data.full_name === 'string' ? data.full_name : null;
+      return {
+        avatarUrl: isSafeHttpUrl(url) ? url : null,
+        fullName: name,
+      };
+    }
+
+    // Fallback if profiles table keys by user_id
+    const { data: altData, error: altError } = await supabase
+      .from('profiles')
+      .select('avatar_url, full_name')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (!altError && altData) {
+      const url =
+        typeof altData.avatar_url === 'string' ? altData.avatar_url : null;
+      const name =
+        typeof altData.full_name === 'string' ? altData.full_name : null;
+      return {
+        avatarUrl: isSafeHttpUrl(url) ? url : null,
+        fullName: name,
+      };
+    }
+
+    return { avatarUrl: null, fullName: null };
+  } catch {
+    return { avatarUrl: null, fullName: null };
+  }
+}
+
+const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+export interface AvatarUploadResult {
+  success: boolean;
+  avatarUrl?: string;
+  errorMessage?: string;
+}
+
+export async function uploadProfileAvatar(
+  userId: string,
+  file: File
+): Promise<AvatarUploadResult> {
+  const rawExt = file.name.split('.').pop()?.toLowerCase() ?? '';
+  const mimeOk = ALLOWED_IMAGE_MIME.has(file.type.toLowerCase());
+  const extOk = ALLOWED_IMAGE_EXT.has(rawExt);
+
+  if (!mimeOk && !extOk) {
+    return {
+      success: false,
+      errorMessage:
+        'Format file tidak didukung. Pilih gambar JPG, JPEG, PNG, atau WEBP.',
+    };
+  }
+
+  if (file.size > MAX_AVATAR_BYTES) {
+    return {
+      success: false,
+      errorMessage: 'Ukuran gambar maksimal 2MB. Silakan pilih file yang lebih kecil.',
+    };
+  }
+
+  const ext = extOk
+    ? rawExt
+    : file.type === 'image/png'
+      ? 'png'
+      : file.type === 'image/webp'
+        ? 'webp'
+        : 'jpg';
+  const filePath = `${userId}/avatar.${ext}`;
+
+  try {
+    const { error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(filePath, file, {
+        upsert: true,
+        contentType: file.type || `image/${ext === 'jpg' ? 'jpeg' : ext}`,
+      });
+
+    if (uploadError) {
+      return {
+        success: false,
+        errorMessage: `Gagal mengunggah gambar: ${uploadError.message}`,
+      };
+    }
+
+    const { data: urlData } = supabase.storage
+      .from('avatars')
+      .getPublicUrl(filePath);
+
+    if (!urlData?.publicUrl || !isSafeHttpUrl(urlData.publicUrl)) {
+      return {
+        success: false,
+        errorMessage: 'Gagal mendapatkan URL publik foto profil dari penyimpanan.',
+      };
+    }
+
+    const freshUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+    // Save avatar_url to profiles table (try id first, fallback to user_id)
+    const { error: upsertByIdError } = await supabase
+      .from('profiles')
+      .upsert(
+        {
+          id: userId,
+          avatar_url: freshUrl,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      );
+
+    if (upsertByIdError) {
+      const { error: updateByIdError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: freshUrl })
+        .eq('id', userId);
+
+      if (updateByIdError) {
+        const { error: upsertByUserIdError } = await supabase
+          .from('profiles')
+          .upsert(
+            {
+              user_id: userId,
+              avatar_url: freshUrl,
+            },
+            { onConflict: 'user_id' }
+          );
+
+        if (upsertByUserIdError) {
+          return {
+            success: false,
+            errorMessage: `Foto terunggah, namun gagal menyimpan ke tabel profiles: ${upsertByUserIdError.message}`,
+          };
+        }
+      }
+    }
+
+    return {
+      success: true,
+      avatarUrl: freshUrl,
+    };
+  } catch {
+    return {
+      success: false,
+      errorMessage: 'Terjadi gangguan jaringan saat mengunggah foto profil.',
+    };
+  }
+}
+
