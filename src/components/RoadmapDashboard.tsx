@@ -139,7 +139,7 @@ export function RoadmapDashboard({
           <div
             role="tablist"
             aria-label="Pilih Bulan Kurikulum"
-            className="inline-flex flex-wrap items-center gap-1 bg-surface-card border border-border-neutral p-1 rounded-md"
+            className="inline-flex flex-wrap items-center gap-1 bg-surface-card border border-border-neutral p-1 rounded-md w-full sm:w-auto"
           >
             {MONTH_TABS.map((tab) => {
               const isSelected = selectedMonth === tab.id;
@@ -150,7 +150,7 @@ export function RoadmapDashboard({
                   type="button"
                   aria-selected={isSelected}
                   onClick={() => setSelectedMonth(tab.id)}
-                  className={`px-4 py-2 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
+                  className={`flex-1 sm:flex-none min-h-[42px] sm:min-h-0 px-3 sm:px-4 py-2 rounded-sm font-label text-xs sm:text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
                     isSelected
                       ? 'bg-emerald-primary text-on-emerald-primary'
                       : 'text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft'
@@ -242,7 +242,7 @@ export function RoadmapDashboard({
                       onClick={() =>
                         onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
                       }
-                      className="inline-flex items-center justify-center bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-4 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Review
                     </button>
@@ -258,7 +258,7 @@ export function RoadmapDashboard({
                             : mod.exerciseIds[0] ?? 'ex-w2-4'
                         )
                       }
-                      className="inline-flex items-center justify-center bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-4 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Continue Learning
                     </button>
@@ -268,7 +268,7 @@ export function RoadmapDashboard({
                     <button
                       type="button"
                       disabled
-                      className="inline-flex items-center justify-center bg-locked-surface text-on-locked-surface px-4 py-1.5 rounded-sm font-label text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
+                      className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-locked-surface text-on-locked-surface px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold cursor-not-allowed whitespace-nowrap shrink-0"
                     >
                       Locked
                     </button>

@@ -96,12 +96,12 @@ export function PortfolioProfile({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
           {!userEmail && (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center justify-center gap-1.5 border border-emerald-primary bg-mint-soft text-emerald-deep hover:bg-mint-tint px-4 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 border border-emerald-primary bg-mint-soft text-emerald-deep hover:bg-mint-tint px-4 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
             >
               <LogIn className="w-4 h-4" aria-hidden="true" />
               <span>Sinkronkan Akun</span>
@@ -110,7 +110,7 @@ export function PortfolioProfile({
           <button
             type="button"
             onClick={onGoToRoadmap}
-            className="inline-flex items-center justify-center bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-6 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center min-h-[44px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-6 py-2.5 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
           >
             Lanjutkan Roadmap
           </button>
@@ -228,7 +228,7 @@ export function PortfolioProfile({
                   <button
                     type="button"
                     onClick={() => handleDownload(badge)}
-                    className="inline-flex items-center justify-center gap-1.5 w-full bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-2 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-0 bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-2.5 sm:py-2 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
                   >
                     {isDownloaded ? (
                       <>
@@ -289,14 +289,14 @@ export function PortfolioProfile({
               </p>
             </div>
 
-            <footer className="flex items-center justify-between gap-2">
+            <footer className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-body text-[13px] text-mint-tint tabular-nums">
                 7 minggu tersisa untuk klaim
               </span>
               <button
                 type="button"
                 disabled
-                className="inline-flex items-center gap-1 bg-emerald-forest text-mint-tint px-4 py-2 rounded-sm font-label text-xs font-semibold opacity-75 cursor-not-allowed whitespace-nowrap"
+                className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 bg-emerald-forest text-mint-tint px-4 py-2 rounded-sm font-label text-xs font-semibold opacity-75 cursor-not-allowed whitespace-nowrap"
               >
                 Klaim Sertifikat
               </button>

@@ -76,7 +76,7 @@ export function Navbar({
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <span
             role="status"
-            className="inline-flex items-center gap-1 bg-emerald-forest text-on-emerald-forest px-2.5 py-1 rounded-full font-label text-xs font-semibold tabular-nums shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-1 bg-emerald-forest text-on-emerald-forest px-2.5 py-1.5 rounded-full font-label text-xs font-semibold tabular-nums shrink-0 whitespace-nowrap"
           >
             <Zap
               className="w-3.5 h-3.5 text-emerald-primary fill-emerald-primary"
@@ -87,7 +87,7 @@ export function Navbar({
 
           <span
             role="status"
-            className="hidden sm:inline-flex items-center gap-1 bg-emerald-forest text-on-emerald-forest px-2.5 py-1 rounded-full font-label text-xs font-semibold tabular-nums shrink-0 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1 bg-emerald-forest text-on-emerald-forest px-2.5 py-1.5 rounded-full font-label text-xs font-semibold tabular-nums shrink-0 whitespace-nowrap"
           >
             <Flame
               className="w-3.5 h-3.5 text-amber-accent fill-amber-accent"
@@ -101,7 +101,7 @@ export function Navbar({
               type="button"
               onClick={onSignOut}
               title={`Keluar (${userEmail})`}
-              className="inline-flex items-center gap-1.5 bg-emerald-forest hover:bg-emerald-primary hover:text-on-emerald-primary text-mint-tint px-3 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 bg-emerald-forest hover:bg-emerald-primary hover:text-on-emerald-primary text-mint-tint px-3 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Keluar</span>
@@ -110,7 +110,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-1.5 bg-emerald-primary text-on-emerald-primary hover:bg-mint-tint px-3 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 bg-emerald-primary text-on-emerald-primary hover:bg-mint-tint px-3 py-2 min-h-[40px] sm:min-h-0 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Masuk</span>
@@ -121,7 +121,7 @@ export function Navbar({
             type="button"
             onClick={() => onNavigate('profile')}
             aria-label="Profil Pengguna"
-            className="flex items-center rounded-full shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary"
+            className="flex items-center justify-center rounded-full shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary min-w-[40px] min-h-[40px]"
           >
             {imgFailed ? (
               <span className="w-9 h-9 rounded-full bg-emerald-primary text-on-emerald-primary font-headline text-xs font-bold flex items-center justify-center border-2 border-emerald-primary">
@@ -143,7 +143,7 @@ export function Navbar({
       {/* Compact Mobile Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden border-t border-emerald-forest bg-emerald-deep px-4 py-1.5 flex items-center justify-between gap-1 overflow-x-auto"
+        className="md:hidden border-t border-emerald-forest bg-emerald-deep px-3 py-1.5 grid grid-cols-4 gap-1"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeScreen === item.id;
@@ -153,7 +153,7 @@ export function Navbar({
               type="button"
               onClick={() => onNavigate(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex-1 px-2.5 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors whitespace-nowrap text-center cursor-pointer ${
+              className={`min-h-[40px] px-2 py-2 rounded-sm font-label text-xs font-semibold transition-colors whitespace-nowrap text-center cursor-pointer ${
                 isActive
                   ? 'bg-emerald-forest text-on-emerald-deep'
                   : 'text-mint-tint hover:bg-emerald-forest/70'

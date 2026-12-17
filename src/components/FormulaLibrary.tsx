@@ -63,7 +63,7 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari rumus (mis. XLOOKUP, IF)..."
-              className="w-full pl-10 pr-4 py-2 bg-surface-card border border-border-neutral rounded-sm font-body text-sm text-on-surface focus:outline-none focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary"
+              className="w-full min-h-[44px] sm:min-h-0 pl-10 pr-4 py-2.5 sm:py-2 bg-surface-card border border-border-neutral rounded-sm font-body text-sm text-on-surface focus:outline-none focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary"
             />
           </div>
         </div>
@@ -84,7 +84,7 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
               type="button"
               aria-selected={isSelected}
               onClick={() => setSelectedCategory(category)}
-              className={`px-4 py-1.5 rounded-full font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
+              className={`min-h-[40px] sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-full font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-primary ${
                 isSelected
                   ? 'bg-emerald-primary text-on-emerald-primary'
                   : 'bg-surface-card border border-border-neutral text-on-surface-muted hover:bg-mint-soft hover:text-on-mint-soft'
@@ -105,9 +105,9 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-4 h-full"
+              className="min-w-0 bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-4 h-full"
             >
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2.5 min-w-0">
                 <header className="flex items-center justify-between gap-2">
                   <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-emerald-deep">
                     {item.name}
@@ -119,7 +119,7 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
                 <p className="font-body text-sm leading-[21px] text-on-surface-muted">
                   {item.description}
                 </p>
-                <div className="bg-mint-soft text-on-mint-soft rounded-sm p-2.5 overflow-x-auto">
+                <div className="bg-mint-soft text-on-mint-soft rounded-sm p-2.5 overflow-x-auto touch-pan-x">
                   <code className="font-mono text-xs font-medium whitespace-nowrap">
                     {item.syntax}
                   </code>
@@ -130,7 +130,7 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
                 <button
                   type="button"
                   onClick={() => onTryFormula(item.exerciseId)}
-                  className="inline-flex items-center justify-center bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
                 >
                   Coba di Playground
                 </button>

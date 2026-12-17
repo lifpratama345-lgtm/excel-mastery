@@ -216,8 +216,8 @@ export function PracticeWorkspace({
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-4">
       {/* Quick 5 Built-In Exercises Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-card border border-border-neutral rounded-md px-4 py-2.5">
-        <span className="font-label text-xs font-semibold text-on-surface-muted">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-surface-card border border-border-neutral rounded-md px-3 sm:px-4 py-2.5">
+        <span className="font-label text-xs font-semibold text-on-surface-muted shrink-0">
           Latihan Inti Interaktif:
         </span>
         <div
@@ -235,7 +235,7 @@ export function PracticeWorkspace({
                 type="button"
                 aria-selected={isActive}
                 onClick={() => onSelectExercise(id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-emerald-primary text-on-emerald-primary'
                     : isDone
@@ -260,7 +260,7 @@ export function PracticeWorkspace({
         {/* Left Panel (35% -> 4 cols of 12) */}
         <section
           aria-label="Instruksi Latihan"
-          className="lg:col-span-4 bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-6"
+          className="lg:col-span-4 min-w-0 w-full bg-surface-card border border-border-neutral rounded-md p-4 sm:p-6 flex flex-col justify-between gap-6"
         >
           <div className="flex flex-col gap-4">
             <nav
@@ -277,7 +277,7 @@ export function PracticeWorkspace({
             </nav>
 
             <div>
-              <h1 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-on-surface mb-1.5">
+              <h1 className="font-headline text-[20px] leading-[28px] sm:text-[22px] sm:leading-[30px] font-bold tracking-tight text-on-surface mb-1.5">
                 {exercise.title}
               </h1>
               <p className="font-body text-sm leading-[21px] text-on-surface-muted text-pretty">
@@ -296,7 +296,7 @@ export function PracticeWorkspace({
                   aria-hidden="true"
                 />
               </div>
-              <p className="font-mono text-sm font-medium text-emerald-deep tabular-nums">
+              <p className="font-mono text-sm font-medium text-emerald-deep tabular-nums break-words">
                 {exercise.expectedOutputDisplay}
               </p>
             </div>
@@ -307,7 +307,7 @@ export function PracticeWorkspace({
                 type="button"
                 onClick={() => setHintOpen((prev) => !prev)}
                 aria-expanded={hintOpen}
-                className="inline-flex items-center justify-between w-full px-4 py-2 bg-surface border border-border-neutral hover:bg-mint-soft rounded-sm font-label text-xs font-semibold text-on-surface transition-colors duration-120 cursor-pointer"
+                className="inline-flex items-center justify-between w-full min-h-[44px] px-4 py-2.5 bg-surface border border-border-neutral hover:bg-mint-soft rounded-sm font-label text-xs font-semibold text-on-surface transition-colors duration-120 cursor-pointer"
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Lightbulb
@@ -343,7 +343,7 @@ export function PracticeWorkspace({
                       setActiveCell(exercise.targetCell);
                       setFormulaInput(exercise.hintFormula);
                     }}
-                    className="self-start font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer"
+                    className="self-start min-h-[36px] py-1 font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer"
                   >
                     Salin ke Formula Bar
                   </button>
@@ -353,7 +353,7 @@ export function PracticeWorkspace({
           </div>
 
           {/* Next / Prev Navigation */}
-          <footer className="flex items-center justify-between gap-2 pt-4 border-t border-border-neutral">
+          <footer className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border-neutral">
             <button
               type="button"
               disabled={!exercise.prevExerciseId}
@@ -361,7 +361,7 @@ export function PracticeWorkspace({
                 exercise.prevExerciseId &&
                 onSelectExercise(exercise.prevExerciseId)
               }
-              className="inline-flex items-center gap-1 px-4 py-2 border border-border-neutral bg-surface-card hover:bg-mint-soft disabled:opacity-50 disabled:cursor-not-allowed text-on-surface rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 border border-border-neutral bg-surface-card hover:bg-mint-soft disabled:opacity-50 disabled:cursor-not-allowed text-on-surface rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               <span>Prev</span>
@@ -378,7 +378,7 @@ export function PracticeWorkspace({
                 exercise.nextExerciseId &&
                 onSelectExercise(exercise.nextExerciseId)
               }
-              className="inline-flex items-center gap-1 px-4 py-2 border border-emerald-primary bg-mint-soft hover:bg-mint-tint disabled:opacity-50 disabled:cursor-not-allowed text-on-mint-soft rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 border border-emerald-primary bg-mint-soft hover:bg-mint-tint disabled:opacity-50 disabled:cursor-not-allowed text-on-mint-soft rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
             >
               <span>Next</span>
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -389,16 +389,16 @@ export function PracticeWorkspace({
         {/* Right Panel (65% -> 8 cols of 12) */}
         <section
           aria-label="Workspace Spreadsheet Interaktif"
-          className="lg:col-span-8 bg-surface-card border border-border-neutral rounded-md overflow-hidden flex flex-col"
+          className="lg:col-span-8 min-w-0 w-full bg-surface-card border border-border-neutral rounded-md overflow-hidden flex flex-col"
         >
           {/* Realistic Excel Formula Bar (fx) & Run Button */}
-          <div className="p-4 bg-surface border-b border-border-neutral flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="flex items-center flex-1 bg-surface-card border border-border-neutral rounded-sm overflow-hidden focus-within:border-emerald-primary focus-within:ring-1 focus-within:ring-emerald-primary">
-              <span className="px-4 py-2 bg-surface border-r border-border-neutral font-mono text-xs font-medium text-on-surface tabular-nums shrink-0">
+          <div className="p-3 sm:p-4 bg-surface border-b border-border-neutral flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
+            <div className="flex items-center flex-1 min-w-0 min-h-[44px] bg-surface-card border border-border-neutral rounded-sm overflow-hidden focus-within:border-emerald-primary focus-within:ring-1 focus-within:ring-emerald-primary">
+              <span className="px-3 sm:px-4 py-2.5 sm:py-2 bg-surface border-r border-border-neutral font-mono text-xs font-medium text-on-surface tabular-nums shrink-0">
                 {activeCell}
               </span>
               <span
-                className="px-2.5 py-2 border-r border-border-neutral font-mono text-xs text-emerald-forest italic font-semibold select-none shrink-0"
+                className="px-2.5 py-2.5 sm:py-2 border-r border-border-neutral font-mono text-xs text-emerald-forest italic font-semibold select-none shrink-0"
                 aria-hidden="true"
               >
                 fx
@@ -415,15 +415,15 @@ export function PracticeWorkspace({
                 }}
                 placeholder="Ketik rumus Excel, mis. =SUMIF(...)"
                 aria-label="Excel Formula Bar"
-                className="flex-1 border-0 bg-transparent px-4 py-2 font-mono text-sm text-on-surface focus:outline-none focus:ring-0 min-w-0"
+                className="flex-1 border-0 bg-transparent px-3 sm:px-4 py-2.5 sm:py-2 font-mono text-sm text-on-surface focus:outline-none focus:ring-0 min-w-0"
               />
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
               <button
                 type="button"
                 onClick={() => evaluateAndCheck(undefined, true)}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-5 py-2 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-5 py-2.5 sm:py-2 rounded-sm font-label text-sm font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 <span>Run &amp; Cek Jawaban</span>
@@ -433,7 +433,7 @@ export function PracticeWorkspace({
                 onClick={handleReset}
                 title="Reset latihan"
                 aria-label="Reset latihan"
-                className="inline-flex items-center justify-center p-2 border border-border-neutral bg-surface-card hover:bg-mint-soft text-on-surface-muted hover:text-emerald-deep rounded-sm transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2.5 sm:p-2 border border-border-neutral bg-surface-card hover:bg-mint-soft text-on-surface-muted hover:text-emerald-deep rounded-sm transition-colors cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -444,11 +444,11 @@ export function PracticeWorkspace({
           {feedback === 'success' && (
             <div
               role="status"
-              className="mx-4 mt-4 p-4 rounded-sm bg-mint-soft border border-emerald-primary text-on-mint-soft flex items-center justify-between gap-4"
+              className="mx-3 sm:mx-4 mt-3 sm:mt-4 p-3.5 sm:p-4 rounded-sm bg-mint-soft border border-emerald-primary text-on-mint-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-start sm:items-center gap-2.5">
                 <CheckCircle2
-                  className="w-5 h-5 text-emerald-primary shrink-0"
+                  className="w-5 h-5 text-emerald-primary shrink-0 mt-0.5 sm:mt-0"
                   aria-hidden="true"
                 />
                 <div>
@@ -464,7 +464,7 @@ export function PracticeWorkspace({
               <button
                 type="button"
                 onClick={handleSimulateWrong}
-                className="font-label text-xs font-semibold text-emerald-forest underline hover:text-emerald-deep shrink-0 cursor-pointer whitespace-nowrap"
+                className="self-start sm:self-auto min-h-[36px] sm:min-h-0 py-1 font-label text-xs font-semibold text-emerald-forest underline hover:text-emerald-deep shrink-0 cursor-pointer whitespace-nowrap"
               >
                 Simulasi Salah
               </button>
@@ -474,11 +474,11 @@ export function PracticeWorkspace({
           {feedback === 'error' && (
             <div
               role="status"
-              className="mx-4 mt-4 p-4 rounded-sm bg-danger-soft border border-danger-border text-on-danger-soft flex items-center justify-between gap-4"
+              className="mx-3 sm:mx-4 mt-3 sm:mt-4 p-3.5 sm:p-4 rounded-sm bg-danger-soft border border-danger-border text-on-danger-soft flex items-start sm:items-center justify-between gap-4"
             >
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-start sm:items-center gap-2.5">
                 <AlertCircle
-                  className="w-5 h-5 text-on-danger-soft shrink-0"
+                  className="w-5 h-5 text-on-danger-soft shrink-0 mt-0.5 sm:mt-0"
                   aria-hidden="true"
                 />
                 <div>
@@ -494,8 +494,13 @@ export function PracticeWorkspace({
             </div>
           )}
 
+          {/* Mobile Horizontal Scroll Hint */}
+          <p className="md:hidden px-3 pt-3 text-xs font-body text-on-surface-muted">
+            Geser tabel ke samping untuk melihat seluruh kolom A–F.
+          </p>
+
           {/* Interactive Mini-Spreadsheet Grid (Columns A-F, Rows 1-12) */}
-          <div className="p-4 overflow-x-auto">
+          <div className="p-3 sm:p-4 w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x [-webkit-overflow-scrolling:touch]">
             <table className="w-full border-collapse table-fixed min-w-[640px] text-left">
               <thead>
                 <tr className="bg-surface text-on-surface-muted font-label text-xs font-semibold">
