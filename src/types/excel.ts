@@ -77,10 +77,11 @@ export interface MiniProjectBadge {
   id: string;
   title: string;
   description: string;
-  icon: 'award' | 'fact_check';
+  icon: 'award' | 'fact_check' | 'wallet' | 'boxes';
   unlocked: boolean;
   filename: string;
   sheetTitle: string;
+  tags: string[];
   columns: string[];
   rows: (string | number)[][];
 }

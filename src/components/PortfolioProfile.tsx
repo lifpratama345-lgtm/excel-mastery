@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Award,
   BadgeCheck,
+  Boxes,
   Camera,
   Check,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   LogIn,
   Target,
   Trash2,
+  Wallet,
   X,
   Zap,
 } from 'lucide-react';
@@ -27,7 +29,7 @@ import {
   MiniProjectBadge,
   UserProgress,
 } from '../types/excel';
-import { generateSpreadsheetDownload } from '../utils/formulaEvaluator';
+import { downloadMiniProjectXlsx } from '../utils/excelWorkbookGenerator';
 import { UserAvatar } from './UserAvatar';
 
 interface PortfolioProfileProps {
@@ -54,6 +56,7 @@ export function PortfolioProfile({
   onOpenAuth,
 }: PortfolioProfileProps) {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<{
@@ -98,17 +101,26 @@ export function PortfolioProfile({
   const displayName =
     userDisplayName || (userEmail ? userEmail.split('@')[0] : 'Pengguna');
 
-  const handleDownload = (badge: MiniProjectBadge) => {
-    generateSpreadsheetDownload(
-      badge.filename,
-      badge.sheetTitle,
-      badge.columns,
-      badge.rows
-    );
-    setDownloadedId(badge.id);
-    window.setTimeout(() => {
-      setDownloadedId((current) => (current === badge.id ? null : current));
-    }, 2200);
+  const handleDownload = async (badge: MiniProjectBadge) => {
+    if (downloadingId) return;
+    setDownloadingId(badge.id);
+    try {
+      await Promise.all([
+        downloadMiniProjectXlsx(badge.id, badge.filename),
+        new Promise((resolve) => window.setTimeout(resolve, 420)),
+      ]);
+      setDownloadedId(badge.id);
+      window.setTimeout(() => {
+        setDownloadedId((current) => (current === badge.id ? null : current));
+      }, 2400);
+    } catch {
+      setUploadStatus({
+        type: 'error',
+        message: 'Gagal menyiapkan file .xlsx. Silakan coba beberapa saat lagi.',
+      });
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
   const handleEditAvatarClick = () => {
@@ -415,22 +427,30 @@ export function PortfolioProfile({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
             {MINI_PROJECT_BADGES.map((badge) => {
+              const isDownloading = downloadingId === badge.id;
               const isDownloaded = downloadedId === badge.id;
               return (
                 <article
                   key={badge.id}
-                  className="bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-4 h-full"
+                  className="bg-surface-card border border-border-neutral rounded-md p-5 sm:p-6 flex flex-col justify-between gap-4 h-full"
                 >
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="w-10 h-10 rounded-full bg-mint-tint text-emerald-deep flex items-center justify-center">
-                        {badge.icon === 'award' ? (
+                      <span className="w-10 h-10 rounded-full bg-mint-tint text-emerald-deep flex items-center justify-center shrink-0">
+                        {badge.icon === 'award' && (
                           <Award className="w-5 h-5" aria-hidden="true" />
-                        ) : (
+                        )}
+                        {badge.icon === 'fact_check' && (
                           <FileCheck2 className="w-5 h-5" aria-hidden="true" />
                         )}
+                        {badge.icon === 'wallet' && (
+                          <Wallet className="w-5 h-5" aria-hidden="true" />
+                        )}
+                        {badge.icon === 'boxes' && (
+                          <Boxes className="w-5 h-5" aria-hidden="true" />
+                        )}
                       </span>
-                      <span className="bg-emerald-primary text-on-emerald-primary px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
+                      <span className="font-label text-xs font-semibold text-emerald-forest whitespace-nowrap">
                         Unlocked
                       </span>
                     </div>
@@ -440,14 +460,30 @@ export function PortfolioProfile({
                     <p className="font-body text-[13px] leading-[19px] text-on-surface-muted">
                       {badge.description}
                     </p>
+                    <p className="font-mono text-[11px] font-medium text-emerald-forest/90 leading-relaxed">
+                      {badge.tags.join(' · ')}
+                    </p>
                   </div>
 
                   <button
                     type="button"
+                    disabled={isDownloading}
                     onClick={() => handleDownload(badge)}
-                    className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-0 bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-2.5 sm:py-2 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+                    className={`inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[40px] border px-4 py-2 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap disabled:opacity-75 disabled:cursor-wait ${
+                      isDownloaded
+                        ? 'bg-mint-soft text-emerald-deep border-emerald-primary'
+                        : 'bg-surface-card text-emerald-forest border-emerald-primary hover:bg-mint-soft'
+                    }`}
                   >
-                    {isDownloaded ? (
+                    {isDownloading ? (
+                      <>
+                        <Loader2
+                          className="w-4 h-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                        <span>Menyiapkan file...</span>
+                      </>
+                    ) : isDownloaded ? (
                       <>
                         <Check className="w-4 h-4" aria-hidden="true" />
                         <span>File Terunduh!</span>
@@ -455,7 +491,7 @@ export function PortfolioProfile({
                     ) : (
                       <>
                         <Download className="w-4 h-4" aria-hidden="true" />
-                        <span>Download .xlsx Practice File</span>
+                        <span>Download .xlsx (3 Sheets)</span>
                       </>
                     )}
                   </button>
