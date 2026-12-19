@@ -3,14 +3,18 @@ import {
   AlertCircle,
   ArrowRight,
   BookOpen,
+  Briefcase,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Compass,
+  GraduationCap,
   Lightbulb,
   Play,
   RotateCcw,
+  Store,
   Trophy,
 } from 'lucide-react';
 import {
@@ -19,8 +23,18 @@ import {
   PRACTICE_EXERCISES,
 } from '../data/curriculum';
 import {
+  getExerciseForTrack,
+  getRecommendedTrackBadgeLabel,
+} from '../data/exerciseTrackVariants';
+import {
+  getLearningTrackOption,
+  getSegmentBadgeStyle,
+  LEARNING_TRACKS,
+} from '../data/learningTracks';
+import {
   CurriculumModule,
   GridCell,
+  LearningTrack,
   PracticeExercise,
 } from '../types/excel';
 import { evaluateExcelFormula } from '../utils/formulaEvaluator';
@@ -39,6 +53,8 @@ interface PracticeWorkspaceProps {
   exerciseId: string;
   completedExerciseIds: string[];
   userDisplayName?: string;
+  learningTrack?: LearningTrack | null;
+  onSelectLearningTrack?: (track: LearningTrack) => void;
   onSelectExercise: (exerciseId: string) => void;
   onNextWeek: (nextModuleId: string, firstExerciseId: string) => void;
   onBackToRoadmap: () => void;
@@ -62,6 +78,8 @@ export function PracticeWorkspace({
   exerciseId,
   completedExerciseIds,
   userDisplayName = 'Pengguna',
+  learningTrack = null,
+  onSelectLearningTrack,
   onSelectExercise,
   onNextWeek,
   onBackToRoadmap,
@@ -77,13 +95,28 @@ export function PracticeWorkspace({
     return modules.find((m) => m.exerciseIds.length > 0) ?? modules[0];
   }, [modules, activeModuleId, exerciseId]);
 
+  const activeTrackOption = getLearningTrackOption(learningTrack);
+
   const weekExercises = useMemo(() => {
-    if (!activeModule) return [PRACTICE_EXERCISES['ex-w1-1']];
+    if (!activeModule) {
+      return [getExerciseForTrack(PRACTICE_EXERCISES['ex-w1-1'], learningTrack)];
+    }
     const list = activeModule.exerciseIds
       .map((id) => exercises[id] ?? PRACTICE_EXERCISES[id])
       .filter((ex): ex is PracticeExercise => Boolean(ex));
-    return list.length > 0 ? list : [PRACTICE_EXERCISES['ex-w1-1']];
-  }, [activeModule, exercises]);
+    const fallbackList =
+      list.length > 0 ? list : [PRACTICE_EXERCISES['ex-w1-1']];
+    const adaptedList = fallbackList.map((ex) =>
+      getExerciseForTrack(ex, learningTrack)
+    );
+    if (!learningTrack) return adaptedList;
+
+    return [...adaptedList].sort((a, b) => {
+      const aMatch = a.recommendedTracks?.includes(learningTrack) ? 0 : 1;
+      const bMatch = b.recommendedTracks?.includes(learningTrack) ? 0 : 1;
+      return aMatch - bMatch;
+    });
+  }, [activeModule, exercises, learningTrack]);
 
   const nextModule = useMemo(() => {
     if (!activeModule) return null;
@@ -175,6 +208,7 @@ export function PracticeWorkspace({
   );
 
   const [overviewOpen, setOverviewOpen] = useState<boolean>(true);
+  const [trackMenuOpen, setTrackMenuOpen] = useState<boolean>(false);
   const [grid, setGrid] = useState<Record<string, GridCell>>(() => ({
     ...exercise.grid,
   }));
@@ -420,6 +454,117 @@ export function PracticeWorkspace({
         </section>
       )}
 
+      {/* Active Learning Track Focus Pill & Quick Switch */}
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() =>
+              onSelectLearningTrack
+                ? setTrackMenuOpen((open) => !open)
+                : onBackToRoadmap()
+            }
+            aria-expanded={trackMenuOpen}
+            aria-haspopup="menu"
+            className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 rounded-full bg-mint-soft hover:bg-mint-tint text-emerald-deep border border-emerald-primary/35 px-3 py-1.5 font-label text-xs font-semibold transition-colors cursor-pointer"
+          >
+            {activeTrackOption?.id === 'office' && (
+              <Briefcase className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+            )}
+            {activeTrackOption?.id === 'umkm' && (
+              <Store className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+            )}
+            {activeTrackOption?.id === 'student' && (
+              <GraduationCap className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+            )}
+            {(!activeTrackOption || activeTrackOption.id === 'beginner') && (
+              <Compass className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+            )}
+            <span>
+              {activeTrackOption
+                ? `Jalur: ${activeTrackOption.label}`
+                : 'Pilih Jalur Belajar'}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-emerald-forest transition-transform ${trackMenuOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {trackMenuOpen && onSelectLearningTrack && (
+            <div
+              role="menu"
+              aria-label="Ganti Jalur Belajar"
+              className="absolute left-0 top-full mt-2 z-30 w-72 sm:w-80 bg-surface-card border border-border-neutral rounded-md shadow-lg p-1.5 flex flex-col gap-0.5"
+            >
+              <span className="px-2.5 py-1.5 font-label text-[11px] font-semibold text-on-surface-muted uppercase tracking-wide">
+                Ganti Jalur Belajar
+              </span>
+              {LEARNING_TRACKS.map((opt) => {
+                const isCurrent = learningTrack === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    role="menuitemradio"
+                    aria-checked={isCurrent}
+                    type="button"
+                    onClick={() => {
+                      onSelectLearningTrack(opt.id);
+                      setTrackMenuOpen(false);
+                    }}
+                    className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer ${
+                      isCurrent
+                        ? 'bg-mint-soft text-emerald-deep border border-emerald-primary/30'
+                        : 'text-on-surface hover:bg-surface'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      {opt.id === 'office' && (
+                        <Briefcase className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+                      )}
+                      {opt.id === 'umkm' && (
+                        <Store className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+                      )}
+                      {opt.id === 'student' && (
+                        <GraduationCap className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+                      )}
+                      {opt.id === 'beginner' && (
+                        <Compass className="w-3.5 h-3.5 text-emerald-primary shrink-0" aria-hidden="true" />
+                      )}
+                      <span className="truncate">{opt.label}</span>
+                    </span>
+                    {isCurrent && (
+                      <CheckCircle2
+                        className="w-3.5 h-3.5 text-emerald-primary shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+              <div className="my-1 border-t border-border-neutral" />
+              <button
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  setTrackMenuOpen(false);
+                  onBackToRoadmap();
+                }}
+                className="w-full text-left px-2.5 py-2 rounded-sm font-label text-xs font-semibold text-emerald-forest hover:bg-mint-soft transition-colors cursor-pointer"
+              >
+                Buka Pilihan di Roadmap
+              </button>
+            </div>
+          )}
+        </div>
+
+        <span className="font-body text-xs text-on-surface-muted">
+          {activeTrackOption
+            ? 'Latihan & contoh soal menyesuaikan jalurmu. Semua rumus tetap terbuka.'
+            : 'Pilih jalur agar latihan & contoh soal disesuaikan dengan tujuanmu.'}
+        </span>
+      </div>
+
       {/* Active Week Exercises Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-surface-card border border-border-neutral rounded-md px-3 sm:px-4 py-2.5">
         <span className="font-label text-xs font-semibold text-on-surface-muted shrink-0">
@@ -433,6 +578,9 @@ export function PracticeWorkspace({
           {weekExercises.map((ex, idx) => {
             const isActive = exercise.id === ex.id;
             const isDone = completedExerciseIds.includes(ex.id);
+            const isRecommended = Boolean(
+              learningTrack && ex.recommendedTracks?.includes(learningTrack)
+            );
             const label = ex.shortLabel || ex.lessonLabel;
             return (
               <button
@@ -440,6 +588,7 @@ export function PracticeWorkspace({
                 role="tab"
                 type="button"
                 aria-selected={isActive}
+                title={isRecommended ? 'Sesuai jalur belajarmu' : undefined}
                 onClick={() => onSelectExercise(ex.id)}
                 className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
@@ -449,12 +598,17 @@ export function PracticeWorkspace({
                       : 'bg-surface text-on-surface-muted border border-border-neutral hover:bg-mint-soft hover:text-emerald-deep'
                 }`}
               >
-                {isDone && (
+                {isDone ? (
                   <CheckCircle2
                     className="w-3.5 h-3.5 shrink-0"
                     aria-hidden="true"
                   />
-                )}
+                ) : isRecommended && !isActive ? (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-primary shrink-0"
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <span>
                   {idx + 1}. {label}
                 </span>
@@ -485,6 +639,34 @@ export function PracticeWorkspace({
             </nav>
 
             <div>
+              {(() => {
+                const isTrackMatch = Boolean(
+                  learningTrack &&
+                    exercise.recommendedTracks?.includes(learningTrack)
+                );
+                if (!isTrackMatch && !exercise.segmentTag) return null;
+                return (
+                  <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                    {isTrackMatch && learningTrack ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-soft text-emerald-deep border border-emerald-primary/35 px-2.5 py-0.5 font-label text-[11px] font-semibold">
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-emerald-primary shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{getRecommendedTrackBadgeLabel(learningTrack)}</span>
+                      </span>
+                    ) : (
+                      exercise.segmentTag && (
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2 py-0.5 font-label text-[11px] font-semibold ${getSegmentBadgeStyle(exercise.segmentTag)}`}
+                        >
+                          {exercise.segmentTag}
+                        </span>
+                      )
+                    )}
+                  </div>
+                );
+              })()}
               <h1 className="font-headline text-[20px] leading-[28px] sm:text-[22px] sm:leading-[30px] font-bold tracking-tight text-on-surface mb-1.5">
                 {exercise.title}
               </h1>
@@ -639,6 +821,26 @@ export function PracticeWorkspace({
           aria-label="Workspace Spreadsheet Interaktif"
           className="lg:col-span-8 min-w-0 w-full bg-surface-card border border-border-neutral rounded-md overflow-hidden flex flex-col"
         >
+          {/* Extra Beginner-Friendly Tip for Week 1 */}
+          {activeModule?.id === 'm1-w1' && (
+            <div className="px-3 sm:px-4 py-2 bg-mint-soft border-b border-mint-tint flex items-center gap-2 text-xs font-body text-emerald-deep">
+              <Lightbulb
+                className="w-3.5 h-3.5 text-emerald-primary shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                <strong className="font-semibold">Tips:</strong> Selalu awali
+                rumus dengan tanda{' '}
+                <code className="font-mono font-semibold bg-surface-card border border-mint-tint rounded-xs px-1 py-0.5">
+                  =
+                </code>{' '}
+                lalu tekan{' '}
+                <strong className="font-semibold">Enter</strong> untuk cek
+                jawaban.
+              </span>
+            </div>
+          )}
+
           {/* Realistic Excel Formula Bar (fx) & Run Button */}
           <div className="p-3 sm:p-4 bg-surface border-b border-border-neutral flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2">
             <div className="flex items-center flex-1 min-w-0 min-h-[44px] bg-surface-card border border-border-neutral rounded-sm overflow-hidden focus-within:border-emerald-primary focus-within:ring-1 focus-within:ring-emerald-primary">
@@ -687,13 +889,15 @@ export function PracticeWorkspace({
               </button>
             </div>
           </div>
-          <p className="hidden sm:block px-4 py-1.5 bg-surface border-b border-border-neutral font-body text-[11px] text-on-surface-muted">
-            Tips: Tekan tombol{' '}
-            <kbd className="font-mono text-[11px] font-semibold bg-surface-card border border-border-neutral rounded-xs px-1.5 py-0.5 text-on-surface">
-              Enter
-            </kbd>{' '}
-            pada formula bar untuk langsung mengecek jawaban seperti di Excel.
-          </p>
+          {activeModule?.id !== 'm1-w1' && (
+            <p className="hidden sm:block px-4 py-1.5 bg-surface border-b border-border-neutral font-body text-[11px] text-on-surface-muted">
+              Tips: Tekan tombol{' '}
+              <kbd className="font-mono text-[11px] font-semibold bg-surface-card border border-border-neutral rounded-xs px-1.5 py-0.5 text-on-surface">
+                Enter
+              </kbd>{' '}
+              pada formula bar untuk langsung mengecek jawaban seperti di Excel.
+            </p>
+          )}
 
           {/* Instant Feedback Banner */}
           {feedback === 'success' && (

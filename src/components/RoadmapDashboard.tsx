@@ -1,12 +1,34 @@
 import { useState } from 'react';
-import { CheckCircle2, Clock, Lock, Play } from 'lucide-react';
-import { CurriculumModule, MonthId, UserProgress } from '../types/excel';
+import {
+  Briefcase,
+  CheckCircle2,
+  Clock,
+  Compass,
+  GraduationCap,
+  Lock,
+  Play,
+  Store,
+} from 'lucide-react';
+import {
+  getLearningTrackOption,
+  getModuleDescriptionForTrack,
+} from '../data/learningTracks';
+import {
+  CurriculumModule,
+  LearningTrack,
+  MonthId,
+  PracticeExercise,
+  UserProgress,
+} from '../types/excel';
 
 interface RoadmapDashboardProps {
   modules: CurriculumModule[];
+  exercises?: Record<string, PracticeExercise>;
   progress: UserProgress;
   isAuthenticated: boolean;
   userDisplayName?: string;
+  learningTrack?: LearningTrack | null;
+  onOpenTrackModal?: () => void;
   onOpenExercise: (exerciseId: string, moduleId?: string) => void;
 }
 
@@ -18,14 +40,33 @@ const MONTH_TABS: { id: MonthId; label: string }[] = [
 
 type ComputedModuleStatus = 'ready' | 'in_progress' | 'completed' | 'locked';
 
+function TrackIcon({ track }: { track: LearningTrack }) {
+  switch (track) {
+    case 'office':
+      return <Briefcase className="w-4 h-4" aria-hidden="true" />;
+    case 'umkm':
+      return <Store className="w-4 h-4" aria-hidden="true" />;
+    case 'student':
+      return <GraduationCap className="w-4 h-4" aria-hidden="true" />;
+    case 'beginner':
+    default:
+      return <Compass className="w-4 h-4" aria-hidden="true" />;
+  }
+}
+
 export function RoadmapDashboard({
   modules,
+  exercises,
   progress,
   isAuthenticated,
   userDisplayName,
+  learningTrack = null,
+  onOpenTrackModal,
   onOpenExercise,
 }: RoadmapDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<MonthId>('month-1');
+
+  const activeTrackOption = getLearningTrackOption(learningTrack);
 
   const completedIds = isAuthenticated ? progress.completedExerciseIds : [];
   const totalExercisesDone = Math.min(32, completedIds.length);
@@ -116,6 +157,25 @@ export function RoadmapDashboard({
               <span>Kurikulum 12 Minggu</span>
               <span aria-hidden="true">·</span>
               <span>Minggu {activeWeekNumber} dari 12</span>
+              {isAuthenticated && onOpenTrackModal && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={onOpenTrackModal}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-primary/20 hover:bg-emerald-primary/35 border border-emerald-primary/50 px-2.5 py-0.5 text-[11px] font-semibold text-on-emerald-deep transition-colors cursor-pointer"
+                  >
+                    <TrackIcon track={activeTrackOption?.id ?? 'beginner'} />
+                    <span>
+                      {activeTrackOption
+                        ? `Jalur: ${activeTrackOption.label}`
+                        : 'Pilih Jalur Belajar'}
+                    </span>
+                    <span className="text-mint-tint">·</span>
+                    <span className="text-mint-tint underline">Ubah</span>
+                  </button>
+                </>
+              )}
             </div>
             <h1
               id="hero-level-title"
@@ -216,6 +276,23 @@ export function RoadmapDashboard({
             const isInProgress = status === 'in_progress';
             const isReady = status === 'ready';
             const isLocked = status === 'locked';
+            const dynamicDescription = getModuleDescriptionForTrack(
+              mod.id,
+              mod.description,
+              learningTrack
+            );
+            const recommendedExerciseIds =
+              learningTrack && exercises
+                ? mod.exerciseIds.filter((id) =>
+                    exercises[id]?.recommendedTracks?.includes(learningTrack)
+                  )
+                : [];
+            const firstPrioritizedId =
+              recommendedExerciseIds[0] ?? mod.exerciseIds[0] ?? 'ex-w1-1';
+            const nextIncompletePrioritizedId =
+              recommendedExerciseIds.find((id) => !completedIds.includes(id)) ??
+              mod.exerciseIds.find((id) => !completedIds.includes(id)) ??
+              firstPrioritizedId;
 
             return (
               <article
@@ -281,8 +358,19 @@ export function RoadmapDashboard({
                     {mod.title}
                   </h3>
                   <p className="font-body text-sm leading-[21px] text-on-surface-muted">
-                    {mod.description}
+                    {dynamicDescription}
                   </p>
+                  {recommendedExerciseIds.length > 0 && activeTrackOption && (
+                    <p className="inline-flex items-center gap-1.5 font-label text-[11px] font-semibold text-emerald-forest mt-0.5">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-emerald-primary shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {recommendedExerciseIds.length} latihan cocok untuk {activeTrackOption.shortLabel}
+                      </span>
+                    </p>
+                  )}
                 </div>
 
                 <footer className="flex items-center justify-between gap-2 pt-3 border-t border-border-neutral">
@@ -293,12 +381,7 @@ export function RoadmapDashboard({
                   {isCompleted && (
                     <button
                       type="button"
-                      onClick={() =>
-                        onOpenExercise(
-                          mod.exerciseIds[0] ?? 'ex-w1-1',
-                          mod.id
-                        )
-                      }
+                      onClick={() => onOpenExercise(firstPrioritizedId, mod.id)}
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Review
@@ -308,15 +391,9 @@ export function RoadmapDashboard({
                   {isInProgress && (
                     <button
                       type="button"
-                      onClick={() => {
-                        const nextIncomplete = mod.exerciseIds.find(
-                          (id) => !completedIds.includes(id)
-                        );
-                        onOpenExercise(
-                          nextIncomplete ?? mod.exerciseIds[0] ?? 'ex-w1-1',
-                          mod.id
-                        );
-                      }}
+                      onClick={() =>
+                        onOpenExercise(nextIncompletePrioritizedId, mod.id)
+                      }
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Lanjutkan
@@ -326,12 +403,7 @@ export function RoadmapDashboard({
                   {isReady && (
                     <button
                       type="button"
-                      onClick={() =>
-                        onOpenExercise(
-                          mod.exerciseIds[0] ?? 'ex-w1-1',
-                          mod.id
-                        )
-                      }
+                      onClick={() => onOpenExercise(firstPrioritizedId, mod.id)}
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Mulai Belajar

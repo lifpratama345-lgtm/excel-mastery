@@ -3,12 +3,18 @@ import {
   FORMULA_LIBRARY,
   PRACTICE_EXERCISES,
 } from '../data/curriculum';
+import {
+  isValidLearningTrack,
+  loadLocalLearningTrack,
+  saveLocalLearningTrack,
+} from '../data/learningTracks';
 import { supabase } from '../lib/supabase';
 import {
   CurriculumModule,
   FormulaCardItem,
   FormulaCategory,
   GridCell,
+  LearningTrack,
   ModuleStatus,
   MonthId,
   PracticeExercise,
@@ -277,6 +283,8 @@ export async function fetchExercisesWithFallback(): Promise<{
         nextExerciseId: fallback
           ? fallback.nextExerciseId
           : (row.next_exercise_id as string | undefined),
+        segmentTag: fallback?.segmentTag,
+        recommendedTracks: fallback?.recommendedTracks,
       };
     });
 
@@ -771,4 +779,61 @@ export async function deleteProfileAvatar(
     };
   }
 }
+
+// =========================================================================
+// Learning Track Sync (Supabase profiles.learning_track + localStorage fallback)
+// =========================================================================
+export async function fetchUserLearningTrack(
+  userId: string
+): Promise<LearningTrack | null> {
+  const local = loadLocalLearningTrack(userId);
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('learning_track')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (!error && data && isValidLearningTrack(data.learning_track)) {
+      saveLocalLearningTrack(userId, data.learning_track);
+      return data.learning_track;
+    }
+
+    const { data: altData, error: altError } = await supabase
+      .from('profiles')
+      .select('learning_track')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (!altError && altData && isValidLearningTrack(altData.learning_track)) {
+      saveLocalLearningTrack(userId, altData.learning_track);
+      return altData.learning_track;
+    }
+  } catch {
+    // Graceful fallback when column learning_track does not exist in Supabase
+  }
+  return local;
+}
+
+export async function saveUserLearningTrack(
+  userId: string,
+  track: LearningTrack
+): Promise<void> {
+  saveLocalLearningTrack(userId, track);
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ learning_track: track })
+      .eq('id', userId);
+    if (error) {
+      await supabase
+        .from('profiles')
+        .update({ learning_track: track })
+        .eq('user_id', userId);
+    }
+  } catch {
+    // Gracefully stay saved in localStorage if column does not exist
+  }
+}
+
 

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Award,
   BadgeCheck,
+  BarChart3,
   Boxes,
   Camera,
   Check,
@@ -10,9 +11,11 @@ import {
   Download,
   FileCheck2,
   Flame,
+  GraduationCap,
   Loader2,
   Lock,
   LogIn,
+  PiggyBank,
   Target,
   Trash2,
   Wallet,
@@ -21,11 +24,17 @@ import {
 } from 'lucide-react';
 import { MINI_PROJECT_BADGES } from '../data/curriculum';
 import {
+  getLearningTrackOption,
+  isBadgeRecommendedForTrack,
+  sortBadgesForTrack,
+} from '../data/learningTracks';
+import {
   deleteProfileAvatar,
   uploadProfileAvatar,
 } from '../services/supabaseData';
 import {
   CurriculumModule,
+  LearningTrack,
   MiniProjectBadge,
   UserProgress,
 } from '../types/excel';
@@ -39,6 +48,7 @@ interface PortfolioProfileProps {
   userDisplayName: string | null;
   userEmail: string | null;
   avatarUrl: string | null;
+  learningTrack?: LearningTrack | null;
   onAvatarUpdated: (newUrl: string | null) => void;
   onGoToRoadmap: () => void;
   onOpenAuth: () => void;
@@ -51,6 +61,7 @@ export function PortfolioProfile({
   userDisplayName,
   userEmail,
   avatarUrl,
+  learningTrack = null,
   onAvatarUpdated,
   onGoToRoadmap,
   onOpenAuth,
@@ -415,27 +426,41 @@ export function PortfolioProfile({
           aria-label="Portofolio Mini-Project"
           className="lg:col-span-7 flex flex-col gap-4"
         >
-          <div>
-            <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-on-surface">
-              Mini-Project Badges
-            </h2>
-            <p className="font-body text-sm text-on-surface-muted">
-              Unduh file latihan Excel yang sudah Anda selesaikan untuk
-              portofolio kerja.
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-on-surface">
+                Mini-Project Badges
+              </h2>
+              <p className="font-body text-sm text-on-surface-muted">
+                Unduh file latihan Excel yang sudah diurutkan sesuai jalur belajarmu untuk portofolio kerja.
+              </p>
+            </div>
+            {(() => {
+              const trackOpt = getLearningTrackOption(learningTrack);
+              return trackOpt ? (
+                <span className="inline-flex items-center self-start sm:self-auto rounded-full bg-mint-soft text-emerald-deep border border-mint-tint px-3 py-1 font-label text-xs font-semibold whitespace-nowrap shrink-0">
+                  Prioritas: {trackOpt.shortLabel}
+                </span>
+              ) : null;
+            })()}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
-            {MINI_PROJECT_BADGES.map((badge) => {
+            {sortBadgesForTrack(MINI_PROJECT_BADGES, learningTrack).map((badge) => {
               const isDownloading = downloadingId === badge.id;
               const isDownloaded = downloadedId === badge.id;
+              const isRecommended = isBadgeRecommendedForTrack(badge.id, learningTrack);
               return (
                 <article
                   key={badge.id}
-                  className="bg-surface-card border border-border-neutral rounded-md p-5 sm:p-6 flex flex-col justify-between gap-4 h-full"
+                  className={`bg-surface-card rounded-md p-5 sm:p-6 flex flex-col justify-between gap-4 h-full ${
+                    isRecommended
+                      ? 'border-2 border-emerald-primary'
+                      : 'border border-border-neutral'
+                  }`}
                 >
                   <div className="flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="w-10 h-10 rounded-full bg-mint-tint text-emerald-deep flex items-center justify-center shrink-0">
                         {badge.icon === 'award' && (
                           <Award className="w-5 h-5" aria-hidden="true" />
@@ -449,10 +474,26 @@ export function PortfolioProfile({
                         {badge.icon === 'boxes' && (
                           <Boxes className="w-5 h-5" aria-hidden="true" />
                         )}
+                        {badge.icon === 'graduation_cap' && (
+                          <GraduationCap className="w-5 h-5" aria-hidden="true" />
+                        )}
+                        {badge.icon === 'bar_chart' && (
+                          <BarChart3 className="w-5 h-5" aria-hidden="true" />
+                        )}
+                        {badge.icon === 'piggy_bank' && (
+                          <PiggyBank className="w-5 h-5" aria-hidden="true" />
+                        )}
                       </span>
-                      <span className="font-label text-xs font-semibold text-emerald-forest whitespace-nowrap">
-                        Unlocked
-                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                        {isRecommended && (
+                          <span className="inline-flex items-center rounded-full bg-mint-soft text-emerald-deep border border-emerald-primary/30 px-2.5 py-0.5 font-label text-[11px] font-semibold whitespace-nowrap">
+                            Direkomendasikan untukmu
+                          </span>
+                        )}
+                        <span className="font-label text-xs font-semibold text-emerald-forest whitespace-nowrap">
+                          Unlocked
+                        </span>
+                      </div>
                     </div>
                     <h3 className="font-headline text-lg font-semibold leading-[26px] text-on-surface">
                       {badge.title}

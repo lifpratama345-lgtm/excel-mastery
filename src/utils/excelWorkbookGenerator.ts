@@ -1514,6 +1514,631 @@ function buildInventoryWorkbook(wb: Workbook) {
 }
 
 // =========================================================================
+// 5. REKAP NILAI & IPK MAHASISWA (3 Sheets, 8 Courses + SUMPRODUCT & IFS)
+// =========================================================================
+function buildRekapNilaiIpkWorkbook(wb: Workbook) {
+  buildPanduanSheet(wb, {
+    title: 'Rekap Nilai & IPK Mahasiswa',
+    subtitle: 'Perhitungan Nilai Akhir Terbobot, Grade Otomatis (IFS), & IPK Semester (SUMPRODUCT)',
+    brief:
+      'Template akademik siap pakai untuk mahasiswa menghitung nilai akhir berdasarkan bobot Tugas (25%), UTS (35%), dan UAS (40%), mengonversi grade huruf A–E otomatis, serta menghitung IPK tertimbang berdasarkan SKS.',
+    skills: [
+      { formula: '=E2*0.25+F2*0.35+G2*0.4', purpose: 'Menghitung Nilai Akhir berbobot dari komponen Tugas, UTS, dan UAS.' },
+      { formula: '=IFS(H2>=85,"A",H2>=75,"B",...)', purpose: 'Konversi otomatis nilai angka ke grade huruf A, B, C, D, atau E.' },
+      { formula: '=SUMPRODUCT(D2:D9,J2:J9)/SUM(D2:D9)', purpose: 'Menghitung IPK tertimbang berdasarkan jumlah SKS setiap mata kuliah.' },
+      { formula: '=AVERAGE, MIN, MAX, COUNTIF', purpose: 'Menyusun statistik nilai dan ringkasan distribusi grade di dashboard.' },
+    ],
+    checklist: [
+      { step: 'Ubah salah satu nilai Tugas/UTS/UAS di Data_Latihan untuk melihat grade berubah otomatis.', sheet: 'Data_Latihan' },
+      { step: 'Perhatikan rumus IFS pada kolom Grade dan Bobot_Angka.', sheet: 'Data_Latihan' },
+      { step: 'Pelajari rumus SUMPRODUCT untuk menghitung IPK tertimbang di Dashboard_Rekap.', sheet: 'Dashboard_Rekap' },
+      { step: 'Ganti daftar mata kuliah dengan jadwal semestermu sendiri.', sheet: 'Semua Sheet' },
+    ],
+    notes: [
+      'Bobot standar pada template ini: Tugas 25%, UTS 35%, UAS 40% (bisa disesuaikan di rumus).',
+      'Rumus IFS memerlukan Excel 2019 / Microsoft 365 / Google Sheets.',
+    ],
+  });
+
+  // [Kode_MK, Mata_Kuliah, Semester, SKS, Tugas, UTS, UAS]
+  const courses: Array<[string, string, number, number, number, number, number]> = [
+    ['MK-101', 'Algoritma & Pemrograman', 3, 4, 88, 84, 86],
+    ['MK-102', 'Statistika Deskriptif', 3, 3, 82, 78, 80],
+    ['MK-103', 'Akuntansi Dasar', 3, 3, 90, 86, 88],
+    ['MK-104', 'Bahasa Inggris Akademik', 3, 2, 92, 88, 90],
+    ['MK-105', 'Kewirausahaan Digital', 3, 2, 85, 80, 82],
+    ['MK-106', 'Metode Penelitian', 3, 3, 76, 72, 74],
+    ['MK-107', 'Manajemen Proyek', 3, 3, 84, 82, 86],
+    ['MK-108', 'Basis Data Terapan', 3, 4, 80, 76, 78],
+  ];
+
+  const getGrade = (score: number): { grade: string; bobot: number } => {
+    if (score >= 85) return { grade: 'A', bobot: 4 };
+    if (score >= 75) return { grade: 'B', bobot: 3 };
+    if (score >= 65) return { grade: 'C', bobot: 2 };
+    if (score >= 50) return { grade: 'D', bobot: 1 };
+    return { grade: 'E', bobot: 0 };
+  };
+
+  const wsData = wb.addWorksheet('Data_Latihan', {
+    properties: { tabColor: { argb: COLOR.emeraldDeep } },
+    views: [{ state: 'frozen', ySplit: 1 }],
+  });
+
+  const headers = [
+    'Kode_MK',
+    'Mata_Kuliah',
+    'Semester',
+    'SKS',
+    'Tugas (25%)',
+    'UTS (35%)',
+    'UAS (40%)',
+    'Nilai_Akhir',
+    'Grade',
+    'Bobot',
+    'Mutu (SKS×Bobot)',
+  ];
+  wsData.addRow(headers);
+  styleTableHeader(wsData, 1, headers.length);
+
+  let totalSks = 0;
+  let totalMutu = 0;
+  let sumScore = 0;
+  const gradeCounts: Record<string, number> = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+  courses.forEach((c, idx) => {
+    const r = idx + 2;
+    const score = Number((c[4] * 0.25 + c[5] * 0.35 + c[6] * 0.4).toFixed(2));
+    const { grade, bobot } = getGrade(score);
+    const mutu = c[3] * bobot;
+
+    totalSks += c[3];
+    totalMutu += mutu;
+    sumScore += score;
+    gradeCounts[grade] = (gradeCounts[grade] ?? 0) + 1;
+
+    const row = wsData.addRow([
+      c[0],
+      c[1],
+      c[2],
+      c[3],
+      c[4],
+      c[5],
+      c[6],
+      { formula: `ROUND(E${r}*0.25+F${r}*0.35+G${r}*0.4,1)`, result: score },
+      { formula: `IFS(H${r}>=85,"A",H${r}>=75,"B",H${r}>=65,"C",H${r}>=50,"D",TRUE,"E")`, result: grade },
+      { formula: `IFS(I${r}="A",4,I${r}="B",3,I${r}="C",2,I${r}="D",1,TRUE,0)`, result: bobot },
+      { formula: `D${r}*J${r}`, result: mutu },
+    ]);
+    row.height = 22;
+    const bg = idx % 2 === 0 ? COLOR.white : COLOR.zebra;
+    for (let col = 1; col <= 11; col++) {
+      const cell = row.getCell(col);
+      cell.fill = solidFill(bg);
+      cell.font = makeFont({ size: 10 });
+      cell.border = THIN_BORDER;
+    }
+    [1, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach((col) => {
+      row.getCell(col).alignment = makeAlign('center');
+    });
+    row.getCell(8).numFmt = '0.0';
+    row.getCell(8).font = makeFont({ size: 10, bold: true, color: COLOR.emeraldDeep });
+    row.getCell(9).fill = solidFill(grade === 'A' ? COLOR.greenBg : COLOR.mintSoft);
+    row.getCell(9).font = makeFont({
+      size: 10,
+      bold: true,
+      color: grade === 'A' ? COLOR.greenText : COLOR.emeraldDeep,
+    });
+  });
+
+  const totRow = wsData.addRow([
+    '',
+    'TOTAL / RATA-RATA',
+    '',
+    { formula: 'SUM(D2:D9)', result: totalSks },
+    { formula: 'AVERAGE(E2:E9)', result: courses.reduce((s, c) => s + c[4], 0) / courses.length },
+    { formula: 'AVERAGE(F2:F9)', result: courses.reduce((s, c) => s + c[5], 0) / courses.length },
+    { formula: 'AVERAGE(G2:G9)', result: courses.reduce((s, c) => s + c[6], 0) / courses.length },
+    { formula: 'AVERAGE(H2:H9)', result: sumScore / courses.length },
+    '-',
+    '-',
+    { formula: 'SUM(K2:K9)', result: totalMutu },
+  ]);
+  totRow.height = 24;
+  for (let col = 1; col <= 11; col++) {
+    const cell = totRow.getCell(col);
+    cell.fill = solidFill(COLOR.mintSoft);
+    cell.font = makeFont({ size: 10, bold: true, color: COLOR.emeraldDeep });
+    cell.border = TOTAL_BORDER;
+    if (col !== 2) cell.alignment = makeAlign('center');
+  }
+  [5, 6, 7, 8].forEach((col) => {
+    totRow.getCell(col).numFmt = '0.0';
+  });
+  autoFitColumns(wsData, 10, 30);
+
+  // Sheet 3: Dashboard_Rekap
+  const wsDash = wb.addWorksheet('Dashboard_Rekap', {
+    properties: { tabColor: { argb: COLOR.emeraldForest } },
+    views: [{ showGridLines: false }],
+  });
+  setColWidths(wsDash, [22, 16, 18, 16, 20, 16]);
+
+  wsDash.mergeCells('A1:F1');
+  const title = wsDash.getCell('A1');
+  title.value = 'DASHBOARD AKADEMIK  •  REKAP NILAI & IPK SEMESTER';
+  title.fill = solidFill(COLOR.emeraldPrimary);
+  title.font = makeFont({ size: 15, bold: true, color: COLOR.white });
+  title.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(1).height = 34;
+
+  wsDash.mergeCells('A2:F2');
+  const sub = wsDash.getCell('A2');
+  sub.value = 'IPK dihitung otomatis memakai rumus SUMPRODUCT(SKS, Bobot) / SUM(SKS)';
+  sub.fill = solidFill(COLOR.emeraldDeep);
+  sub.font = makeFont({ size: 10, italic: true, color: COLOR.mintTint });
+  sub.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(2).height = 20;
+
+  wsDash.getRow(3).height = 12;
+  wsDash.getRow(4).height = 20;
+  wsDash.getRow(5).height = 32;
+
+  const ipkVal = Number((totalMutu / totalSks).toFixed(2));
+  const predikat = ipkVal >= 3.51 ? 'Cum Laude' : ipkVal >= 3.0 ? 'Sangat Memuaskan' : 'Memuaskan';
+  applyKpiCard(wsDash, 1, 2, 4, 5, 'TOTAL SKS', 'SUM(Data_Latihan!D2:D9)', totalSks, FMT_INT);
+  applyKpiCard(wsDash, 3, 4, 4, 5, 'IPK SEMESTER', 'SUMPRODUCT(Data_Latihan!D2:D9,Data_Latihan!J2:J9)/SUM(Data_Latihan!D2:D9)', ipkVal, '0.00');
+  applyKpiCard(wsDash, 5, 6, 4, 5, 'PREDIKAT', 'IFS(C5>=3.51,"Cum Laude",C5>=3,"Sangat Memuaskan",TRUE,"Memuaskan")', predikat);
+
+  wsDash.getRow(6).height = 14;
+  wsDash.mergeCells('A7:D7');
+  wsDash.getCell('A7').value = 'Distribusi Grade Mata Kuliah';
+  wsDash.getCell('A7').font = makeFont({ size: 12, bold: true, color: COLOR.emeraldDeep });
+
+  const hdr = wsDash.getRow(8);
+  ['Grade', 'Bobot Angka', 'Jumlah MK', 'Persentase %'].forEach((h, i) => {
+    hdr.getCell(i + 1).value = h;
+  });
+  styleTableHeader(wsDash, 8, 4, 24);
+
+  const gradeList: Array<[string, number]> = [
+    ['A', 4],
+    ['B', 3],
+    ['C', 2],
+    ['D', 1],
+    ['E', 0],
+  ];
+  gradeList.forEach(([g, b], idx) => {
+    const r = 9 + idx;
+    const cnt = gradeCounts[g] ?? 0;
+    const row = wsDash.getRow(r);
+    row.height = 22;
+    const bg = idx % 2 === 0 ? COLOR.white : COLOR.zebra;
+    row.getCell(1).value = g;
+    row.getCell(2).value = b;
+    row.getCell(3).value = { formula: `COUNTIF(Data_Latihan!$I$2:$I$9,A${r})`, result: cnt };
+    row.getCell(4).value = { formula: `C${r}/$C$14`, result: cnt / courses.length };
+    for (let c = 1; c <= 4; c++) {
+      row.getCell(c).fill = solidFill(bg);
+      row.getCell(c).font = makeFont({ size: 10 });
+      row.getCell(c).border = THIN_BORDER;
+      row.getCell(c).alignment = makeAlign('center');
+    }
+    row.getCell(4).numFmt = FMT_PCT;
+  });
+
+  const gTot = wsDash.getRow(14);
+  gTot.height = 24;
+  gTot.getCell(1).value = 'TOTAL';
+  gTot.getCell(2).value = '-';
+  gTot.getCell(3).value = { formula: 'SUM(C9:C13)', result: courses.length };
+  gTot.getCell(4).value = { formula: 'SUM(D9:D13)', result: 1 };
+  for (let c = 1; c <= 4; c++) {
+    gTot.getCell(c).fill = solidFill(COLOR.mintSoft);
+    gTot.getCell(c).font = makeFont({ size: 10, bold: true, color: COLOR.emeraldDeep });
+    gTot.getCell(c).border = TOTAL_BORDER;
+    gTot.getCell(c).alignment = makeAlign('center');
+  }
+  gTot.getCell(4).numFmt = FMT_PCT;
+}
+
+// =========================================================================
+// 6. OLAH DATA KUESIONER SKRIPSI (3 Sheets, 25 Respondents Likert 1–5)
+// =========================================================================
+function buildOlahKuesionerWorkbook(wb: Workbook) {
+  buildPanduanSheet(wb, {
+    title: 'Olah Data Kuesioner Skripsi',
+    subtitle: 'Statistik Deskriptif Skala Likert 1–5 & Distribusi Jawaban Responden',
+    brief:
+      'Template olah data survei penelitian berisi 25 responden dengan 5 item pernyataan skala Likert (1 = Sangat Tidak Setuju s.d. 5 = Sangat Setuju). Siap dipakai untuk tabel statistik deskriptif di Bab 4 skripsi.',
+    skills: [
+      { formula: '=AVERAGE(range) & MEDIAN(range)', purpose: 'Menghitung rata-rata dan nilai tengah tiap item kuesioner.' },
+      { formula: '=MIN, MAX, STDEV.S', purpose: 'Mengukur rentang dan sebaran skor responden secara akurat.' },
+      { formula: '=COUNTIF(range, 1..5)', purpose: 'Menyusun tabel distribusi frekuensi setiap jawaban Likert.' },
+      { formula: '=COUNTIF(range, ">=4") / COUNT(range)', purpose: 'Menghitung persentase responden Setuju & Sangat Setuju.' },
+    ],
+    checklist: [
+      { step: 'Cek skor Likert P1–P5 dan dropdown validasi (1–5) di Data_Latihan.', sheet: 'Data_Latihan' },
+      { step: 'Ganti jawaban responden dengan hasil ekspor Google Form milikmu.', sheet: 'Data_Latihan' },
+      { step: 'Tinjau tabel Statistik Deskriptif (Mean, Median, SD) di Dashboard_Rekap.', sheet: 'Dashboard_Rekap' },
+      { step: 'Cek % Setuju (Skor ≥ 4) sebagai indikator persetujuan responden.', sheet: 'Dashboard_Rekap' },
+    ],
+    notes: [
+      'Gunakan nilai Total_Skor di kolom I untuk uji korelasi atau rekap variabel penelitian.',
+      'Semua sel tabel Dashboard_Rekap terhubung otomatis dengan rumus hidup Excel.',
+    ],
+  });
+
+  // [ID, Kota, Gender, Usia, P1, P2, P3, P4, P5]
+  const respRows: Array<[string, string, string, number, number, number, number, number, number]> = [
+    ['R-01', 'Bandung', 'P', 21, 5, 4, 5, 4, 5],
+    ['R-02', 'Jakarta', 'L', 22, 4, 4, 4, 3, 4],
+    ['R-03', 'Surabaya', 'P', 20, 4, 5, 4, 4, 5],
+    ['R-04', 'Yogyakarta', 'L', 23, 3, 4, 4, 3, 4],
+    ['R-05', 'Medan', 'P', 21, 5, 5, 5, 4, 5],
+    ['R-06', 'Bandung', 'L', 22, 4, 3, 4, 4, 3],
+    ['R-07', 'Jakarta', 'P', 24, 5, 4, 4, 5, 4],
+    ['R-08', 'Surabaya', 'L', 21, 3, 3, 4, 3, 3],
+    ['R-09', 'Yogyakarta', 'P', 20, 4, 5, 5, 4, 5],
+    ['R-10', 'Bandung', 'L', 22, 5, 4, 4, 4, 4],
+    ['R-11', 'Jakarta', 'P', 23, 4, 4, 3, 4, 4],
+    ['R-12', 'Medan', 'L', 21, 2, 3, 3, 2, 3],
+    ['R-13', 'Surabaya', 'P', 22, 5, 5, 4, 5, 5],
+    ['R-14', 'Yogyakarta', 'L', 20, 4, 4, 5, 4, 4],
+    ['R-15', 'Bandung', 'P', 21, 4, 5, 4, 4, 5],
+    ['R-16', 'Jakarta', 'L', 23, 5, 4, 5, 5, 4],
+    ['R-17', 'Medan', 'P', 22, 3, 4, 3, 3, 4],
+    ['R-18', 'Surabaya', 'L', 24, 4, 4, 4, 4, 4],
+    ['R-19', 'Yogyakarta', 'P', 21, 5, 5, 5, 4, 5],
+    ['R-20', 'Bandung', 'L', 20, 4, 3, 4, 3, 4],
+    ['R-21', 'Jakarta', 'P', 22, 5, 4, 4, 5, 5],
+    ['R-22', 'Surabaya', 'L', 21, 4, 4, 5, 4, 4],
+    ['R-23', 'Medan', 'P', 23, 3, 4, 4, 3, 3],
+    ['R-24', 'Yogyakarta', 'L', 22, 5, 5, 4, 4, 5],
+    ['R-25', 'Bandung', 'P', 21, 4, 4, 4, 4, 4],
+  ];
+
+  const wsData = wb.addWorksheet('Data_Latihan', {
+    properties: { tabColor: { argb: COLOR.emeraldDeep } },
+    views: [{ state: 'frozen', ySplit: 1 }],
+  });
+  const headers = ['ID_Resp', 'Kota', 'L/P', 'Usia', 'P1_Kemudahan', 'P2_Manfaat', 'P3_Kecepatan', 'P4_Kepuasan', 'P5_Rekomendasi', 'Total_Skor'];
+  wsData.addRow(headers);
+  styleTableHeader(wsData, 1, headers.length);
+
+  respRows.forEach((r, idx) => {
+    const excelRow = idx + 2;
+    const tot = r[4] + r[5] + r[6] + r[7] + r[8];
+    const row = wsData.addRow([
+      ...r,
+      { formula: `SUM(E${excelRow}:I${excelRow})`, result: tot },
+    ]);
+    row.height = 20;
+    const bg = idx % 2 === 0 ? COLOR.white : COLOR.zebra;
+    for (let c = 1; c <= 10; c++) {
+      const cell = row.getCell(c);
+      cell.fill = solidFill(bg);
+      cell.font = makeFont({ size: 10 });
+      cell.border = THIN_BORDER;
+      if (c !== 2) cell.alignment = makeAlign('center');
+    }
+    for (let c = 5; c <= 9; c++) {
+      row.getCell(c).dataValidation = {
+        type: 'list',
+        allowBlank: false,
+        formulae: ['"1,2,3,4,5"'],
+      };
+    }
+    row.getCell(10).font = makeFont({ size: 10, bold: true, color: COLOR.emeraldDeep });
+  });
+  wsData.autoFilter = 'A1:J26';
+  autoFitColumns(wsData, 8, 22);
+
+  // Sheet 3: Dashboard_Rekap
+  const wsDash = wb.addWorksheet('Dashboard_Rekap', {
+    properties: { tabColor: { argb: COLOR.emeraldForest } },
+    views: [{ showGridLines: false }],
+  });
+  setColWidths(wsDash, [22, 12, 12, 10, 10, 12, 14, 18]);
+
+  wsDash.mergeCells('A1:H1');
+  const title = wsDash.getCell('A1');
+  title.value = 'RINGKASAN STATISTIK DESKRIPTIF  •  KUESIONER SKRIPSI';
+  title.fill = solidFill(COLOR.emeraldPrimary);
+  title.font = makeFont({ size: 15, bold: true, color: COLOR.white });
+  title.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(1).height = 34;
+
+  wsDash.mergeCells('A2:H2');
+  const sub = wsDash.getCell('A2');
+  sub.value = 'Otomatis menghitung Mean, Median, Min, Max, Standar Deviasi, dan % Setuju (Skor ≥ 4)';
+  sub.fill = solidFill(COLOR.emeraldDeep);
+  sub.font = makeFont({ size: 10, italic: true, color: COLOR.mintTint });
+  sub.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(2).height = 20;
+
+  wsDash.getRow(3).height = 12;
+  wsDash.getRow(4).height = 20;
+  wsDash.getRow(5).height = 32;
+
+  const allScores = respRows.flatMap((r) => [r[4], r[5], r[6], r[7], r[8]]);
+  const meanAll = allScores.reduce((a, b) => a + b, 0) / allScores.length;
+  const agreeAll = allScores.filter((v) => v >= 4).length / allScores.length;
+  applyKpiCard(wsDash, 1, 2, 4, 5, 'JUMLAH RESPONDEN', 'COUNTA(Data_Latihan!A2:A26)', respRows.length, FMT_INT);
+  applyKpiCard(wsDash, 3, 4, 4, 5, 'MEAN KESELURUHAN', 'AVERAGE(Data_Latihan!E2:I26)', meanAll, '0.00');
+  applyKpiCard(wsDash, 5, 6, 4, 5, '% SETUJU (≥4)', 'COUNTIF(Data_Latihan!E2:I26,">=4")/COUNT(Data_Latihan!E2:I26)', agreeAll, FMT_PCT);
+  applyKpiCard(wsDash, 7, 8, 4, 5, 'RATA TOTAL SKOR', 'AVERAGE(Data_Latihan!J2:J26)', meanAll * 5, '0.00');
+
+  wsDash.getRow(6).height = 14;
+  wsDash.mergeCells('A7:H7');
+  wsDash.getCell('A7').value = 'Tabel Statistik per Item Pertanyaan (Likert 1–5)';
+  wsDash.getCell('A7').font = makeFont({ size: 12, bold: true, color: COLOR.emeraldDeep });
+
+  const hdr = wsDash.getRow(8);
+  ['Indikator', 'Mean', 'Median', 'Min', 'Max', 'Std Dev', 'Jml Setuju', '% Setuju (≥4)'].forEach((h, i) => {
+    hdr.getCell(i + 1).value = h;
+  });
+  styleTableHeader(wsDash, 8, 8, 26);
+
+  const items: Array<[string, string, number]> = [
+    ['P1 · Kemudahan', 'E', 4],
+    ['P2 · Manfaat', 'F', 5],
+    ['P3 · Kecepatan', 'G', 6],
+    ['P4 · Kepuasan', 'H', 7],
+    ['P5 · Rekomendasi', 'I', 8],
+  ];
+
+  const calcMedian = (nums: number[]) => {
+    const s = [...nums].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 === 0 ? (s[m - 1] + s[m]) / 2 : s[m];
+  };
+  const calcStdDev = (nums: number[], mean: number) => {
+    const v = nums.reduce((acc, x) => acc + (x - mean) ** 2, 0) / (nums.length - 1);
+    return Math.sqrt(v);
+  };
+
+  items.forEach(([label, col, idx], i) => {
+    const r = 9 + i;
+    const vals = respRows.map((row) => row[idx] as number);
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const med = calcMedian(vals);
+    const min = Math.min(...vals);
+    const max = Math.max(...vals);
+    const sd = calcStdDev(vals, mean);
+    const cntAgree = vals.filter((v) => v >= 4).length;
+
+    const row = wsDash.getRow(r);
+    row.height = 22;
+    const bg = i % 2 === 0 ? COLOR.white : COLOR.zebra;
+    row.getCell(1).value = label;
+    row.getCell(2).value = { formula: `AVERAGE(Data_Latihan!$${col}$2:$${col}$26)`, result: mean };
+    row.getCell(3).value = { formula: `MEDIAN(Data_Latihan!$${col}$2:$${col}$26)`, result: med };
+    row.getCell(4).value = { formula: `MIN(Data_Latihan!$${col}$2:$${col}$26)`, result: min };
+    row.getCell(5).value = { formula: `MAX(Data_Latihan!$${col}$2:$${col}$26)`, result: max };
+    row.getCell(6).value = { formula: `STDEV.S(Data_Latihan!$${col}$2:$${col}$26)`, result: sd };
+    row.getCell(7).value = { formula: `COUNTIF(Data_Latihan!$${col}$2:$${col}$26,">=4")`, result: cntAgree };
+    row.getCell(8).value = { formula: `G${r}/COUNT(Data_Latihan!$${col}$2:$${col}$26)`, result: cntAgree / vals.length };
+
+    for (let c = 1; c <= 8; c++) {
+      row.getCell(c).fill = solidFill(bg);
+      row.getCell(c).font = makeFont({ size: 10 });
+      row.getCell(c).border = THIN_BORDER;
+      if (c > 1) row.getCell(c).alignment = makeAlign('center');
+    }
+    row.getCell(2).numFmt = '0.00';
+    row.getCell(3).numFmt = '0.0';
+    row.getCell(6).numFmt = '0.00';
+    row.getCell(8).numFmt = FMT_PCT;
+    row.getCell(8).font = makeFont({ size: 10, bold: true, color: COLOR.emeraldDeep });
+  });
+}
+
+// =========================================================================
+// 7. BUDGET BULANAN & TABUNGAN (3 Sheets, 22 Personal Finance Rows)
+// =========================================================================
+function buildBudgetBulananWorkbook(wb: Workbook) {
+  buildPanduanSheet(wb, {
+    title: 'Budget Bulanan & Tabungan',
+    subtitle: 'Perencana Keuangan Pribadi Ramah Pemula (Metode 50/30/20)',
+    brief:
+      'Template pencatatan keuangan bulanan sederhana dalam Rupiah. Memisahkan otomatis Pemasukan, Kebutuhan Pokok, Keinginan, dan Tabungan sehingga kamu tahu langsung apakah budget bulan ini masih Aman.',
+    skills: [
+      { formula: '=SUMIF(range, kriteria, sum_range)', purpose: 'Menjumlahkan otomatis total tiap kategori Pemasukan, Kebutuhan, Keinginan, dan Tabungan.' },
+      { formula: '=IF(kondisi, "Aman", "Perhatikan")', purpose: 'Memberi tanda peringatan otomatis jika pengeluaran melebihi pemasukan.' },
+      { formula: 'Persentase Rasio %', purpose: 'Membandingkan proporsi belanja terhadap aturan 50% Kebutuhan, 30% Keinginan, 20% Tabungan.' },
+      { formula: 'Data Validation (Dropdown)', purpose: 'Mencegah salah ketik kategori saat mencatat pengeluaran harian.' },
+    ],
+    checklist: [
+      { step: 'Coba ubah nominal pemasukan atau pengeluaran di Data_Latihan.', sheet: 'Data_Latihan' },
+      { step: 'Pilih kategori memakai dropdown agar SUMIF di dashboard tetap akurat.', sheet: 'Data_Latihan' },
+      { step: 'Cek sisa saldo dan rasio tabungan % di Dashboard_Rekap.', sheet: 'Dashboard_Rekap' },
+      { step: 'Gunakan setiap bulan sebagai catatan keuangan pribadimu.', sheet: 'Semua Sheet' },
+    ],
+    notes: [
+      'Kategori valid: Pemasukan, Kebutuhan, Keinginan, dan Tabungan.',
+      'Semua rumus memakai tanda dasar (+, -, SUM, SUMIF, IF) yang mudah dipelajari pemula.',
+    ],
+  });
+
+  const budgetRows: Array<[number, string, string, string, number]> = [
+    [1, '2026-03-01', 'Pemasukan', 'Gaji / Uang Bulanan', 6500000],
+    [2, '2026-03-01', 'Pemasukan', 'Proyek Freelance Ringan', 850000],
+    [3, '2026-03-02', 'Tabungan', 'Setor Dana Darurat', 1000000],
+    [4, '2026-03-02', 'Tabungan', 'Reksa Dana Pasar Uang', 500000],
+    [5, '2026-03-03', 'Kebutuhan', 'Sewa Kost / Kontrakan', 1400000],
+    [6, '2026-03-04', 'Kebutuhan', 'Listrik & Air', 220000],
+    [7, '2026-03-05', 'Kebutuhan', 'Paket Internet & Kuota', 180000],
+    [8, '2026-03-06', 'Kebutuhan', 'Belanja Dapur & Gas', 480000],
+    [9, '2026-03-07', 'Kebutuhan', 'Bensin / Transportasi', 350000],
+    [10, '2026-03-09', 'Keinginan', 'Nongkrong & Kopi Akhir Pekan', 185000],
+    [11, '2026-03-11', 'Kebutuhan', 'Makan Siang Hari Kerja', 540000],
+    [12, '2026-03-12', 'Keinginan', 'Langganan Streaming Musik & Film', 110000],
+    [13, '2026-03-14', 'Keinginan', 'Belanja Baju / Kebutuhan Pribadi', 320000],
+    [14, '2026-03-15', 'Kebutuhan', 'Kebutuhan Mandi & Kebersihan', 165000],
+    [15, '2026-03-17', 'Keinginan', 'Makan di Luar Bersama Teman', 240000],
+    [16, '2026-03-19', 'Kebutuhan', 'Laundry Bulanan', 120000],
+    [17, '2026-03-21', 'Keinginan', 'Beli Buku & Alat Tulis', 145000],
+    [18, '2026-03-23', 'Kebutuhan', 'Belanja Mingguan Buah & Sayur', 210000],
+    [19, '2026-03-25', 'Keinginan', 'Jajan Sore & Camilan', 135000],
+    [20, '2026-03-26', 'Kebutuhan', 'Pulsa Cadangan & Obat Ringan', 95000],
+    [21, '2026-03-28', 'Keinginan', 'Nonton Bioskop', 115000],
+    [22, '2026-03-30', 'Tabungan', 'Celengan Target Liburan', 250000],
+  ];
+
+  const wsData = wb.addWorksheet('Data_Latihan', {
+    properties: { tabColor: { argb: COLOR.emeraldDeep } },
+    views: [{ state: 'frozen', ySplit: 1 }],
+  });
+  const headers = ['No', 'Tanggal', 'Kategori', 'Keterangan', 'Nominal (Rp)'];
+  wsData.addRow(headers);
+  styleTableHeader(wsData, 1, headers.length);
+
+  budgetRows.forEach((r, idx) => {
+    const row = wsData.addRow([
+      r[0],
+      new Date(`${r[1]}T00:00:00Z`),
+      r[2],
+      r[3],
+      r[4],
+    ]);
+    row.height = 20;
+    const bg = idx % 2 === 0 ? COLOR.white : COLOR.zebra;
+    for (let c = 1; c <= 5; c++) {
+      const cell = row.getCell(c);
+      cell.fill = solidFill(bg);
+      cell.font = makeFont({ size: 10 });
+      cell.border = THIN_BORDER;
+    }
+    row.getCell(1).alignment = makeAlign('center');
+    row.getCell(2).numFmt = FMT_DATE;
+    row.getCell(2).alignment = makeAlign('center');
+    row.getCell(3).alignment = makeAlign('center');
+    row.getCell(3).dataValidation = {
+      type: 'list',
+      allowBlank: false,
+      formulae: ['"Pemasukan,Kebutuhan,Keinginan,Tabungan"'],
+    };
+    if (r[2] === 'Pemasukan') {
+      row.getCell(3).fill = solidFill(COLOR.greenBg);
+      row.getCell(3).font = makeFont({ size: 9.5, bold: true, color: COLOR.greenText });
+    } else if (r[2] === 'Tabungan') {
+      row.getCell(3).fill = solidFill(COLOR.mintTint);
+      row.getCell(3).font = makeFont({ size: 9.5, bold: true, color: COLOR.emeraldDeep });
+    } else if (r[2] === 'Keinginan') {
+      row.getCell(3).fill = solidFill(COLOR.amberBg);
+      row.getCell(3).font = makeFont({ size: 9.5, bold: true, color: COLOR.amberText });
+    }
+    row.getCell(5).numFmt = FMT_RP;
+    row.getCell(5).alignment = makeAlign('right');
+  });
+
+  wsData.autoFilter = 'A1:E23';
+  autoFitColumns(wsData, 10, 34);
+
+  // Sheet 3: Dashboard_Rekap
+  const sumByCat = (cat: string) =>
+    budgetRows.filter((r) => r[2] === cat).reduce((s, r) => s + r[4], 0);
+  const totIn = sumByCat('Pemasukan');
+  const totNeed = sumByCat('Kebutuhan');
+  const totWant = sumByCat('Keinginan');
+  const totSave = sumByCat('Tabungan');
+  const sisa = totIn - totNeed - totWant - totSave;
+
+  const wsDash = wb.addWorksheet('Dashboard_Rekap', {
+    properties: { tabColor: { argb: COLOR.emeraldForest } },
+    views: [{ showGridLines: false }],
+  });
+  setColWidths(wsDash, [22, 20, 14, 16, 18, 16]);
+
+  wsDash.mergeCells('A1:F1');
+  const title = wsDash.getCell('A1');
+  title.value = 'RINGKASAN BUDGET BULANAN  •  METODE 50/30/20';
+  title.fill = solidFill(COLOR.emeraldPrimary);
+  title.font = makeFont({ size: 15, bold: true, color: COLOR.white });
+  title.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(1).height = 34;
+
+  wsDash.mergeCells('A2:F2');
+  const sub = wsDash.getCell('A2');
+  sub.value = 'Pantau otomatis apakah pemasukanmu mencukupi kebutuhan, keinginan, dan tabungan';
+  sub.fill = solidFill(COLOR.emeraldDeep);
+  sub.font = makeFont({ size: 10, italic: true, color: COLOR.mintTint });
+  sub.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+  wsDash.getRow(2).height = 20;
+
+  wsDash.getRow(3).height = 12;
+  wsDash.getRow(4).height = 20;
+  wsDash.getRow(5).height = 32;
+
+  applyKpiCard(wsDash, 1, 2, 4, 5, 'TOTAL PEMASUKAN', 'SUMIF(Data_Latihan!C2:C23,"Pemasukan",Data_Latihan!E2:E23)', totIn, FMT_RP);
+  applyKpiCard(wsDash, 3, 4, 4, 5, 'TOTAL TABUNGAN', 'SUMIF(Data_Latihan!C2:C23,"Tabungan",Data_Latihan!E2:E23)', totSave, FMT_RP);
+  applyKpiCard(wsDash, 5, 6, 4, 5, 'SISA SALDO', 'B9-B10-B11-B12', sisa, FMT_RP);
+
+  wsDash.getRow(6).height = 14;
+  wsDash.mergeCells('A7:E7');
+  wsDash.getCell('A7').value = 'Alokasi Pengeluaran vs Target Ideal';
+  wsDash.getCell('A7').font = makeFont({ size: 12, bold: true, color: COLOR.emeraldDeep });
+
+  const hdr = wsDash.getRow(8);
+  ['Kategori', 'Total (Rp)', 'Porsi %', 'Target Ideal', 'Status'].forEach((h, i) => {
+    hdr.getCell(i + 1).value = h;
+  });
+  styleTableHeader(wsDash, 8, 5, 24);
+
+  const summaryItems: Array<[string, number, string, string]> = [
+    ['Pemasukan', totIn, '100%', 'Sumber Dana'],
+    ['Kebutuhan', totNeed, '≤ 50%', totNeed / totIn <= 0.52 ? 'Aman' : 'Perhatikan'],
+    ['Keinginan', totWant, '≤ 30%', totWant / totIn <= 0.3 ? 'Aman' : 'Perhatikan'],
+    ['Tabungan', totSave, '≥ 20%', totSave / totIn >= 0.2 ? 'Tercapai' : 'Tingkatkan'],
+  ];
+
+  summaryItems.forEach(([cat, total, target, status], idx) => {
+    const r = 9 + idx;
+    const row = wsDash.getRow(r);
+    row.height = 22;
+    const bg = idx % 2 === 0 ? COLOR.white : COLOR.zebra;
+    row.getCell(1).value = cat;
+    row.getCell(2).value = {
+      formula: `SUMIF(Data_Latihan!$C$2:$C$23,A${r},Data_Latihan!$E$2:$E$23)`,
+      result: total,
+    };
+    row.getCell(3).value = {
+      formula: cat === 'Pemasukan' ? '1' : `IF($B$9>0,B${r}/$B$9,0)`,
+      result: cat === 'Pemasukan' ? 1 : total / totIn,
+    };
+    row.getCell(4).value = target;
+    row.getCell(5).value =
+      cat === 'Pemasukan'
+        ? 'Sumber Dana'
+        : cat === 'Kebutuhan'
+          ? { formula: `IF(C${r}<=0.52,"Aman","Perhatikan")`, result: status }
+          : cat === 'Keinginan'
+            ? { formula: `IF(C${r}<=0.3,"Aman","Perhatikan")`, result: status }
+            : { formula: `IF(C${r}>=0.2,"Tercapai","Tingkatkan")`, result: status };
+
+    for (let c = 1; c <= 5; c++) {
+      row.getCell(c).fill = solidFill(bg);
+      row.getCell(c).font = makeFont({ size: 10 });
+      row.getCell(c).border = THIN_BORDER;
+    }
+    row.getCell(2).alignment = makeAlign('right');
+    row.getCell(2).numFmt = FMT_RP;
+    row.getCell(3).alignment = makeAlign('center');
+    row.getCell(3).numFmt = FMT_PCT;
+    row.getCell(4).alignment = makeAlign('center');
+    row.getCell(5).alignment = makeAlign('center');
+    if (status === 'Aman' || status === 'Tercapai') {
+      row.getCell(5).fill = solidFill(COLOR.greenBg);
+      row.getCell(5).font = makeFont({ size: 9.5, bold: true, color: COLOR.greenText });
+    } else if (status === 'Perhatikan' || status === 'Tingkatkan') {
+      row.getCell(5).fill = solidFill(COLOR.amberBg);
+      row.getCell(5).font = makeFont({ size: 9.5, bold: true, color: COLOR.amberText });
+    }
+  });
+}
+
+// =========================================================================
 // Public Download Trigger (Lazy-loads exceljs for fast initial bundle)
 // =========================================================================
 export async function downloadMiniProjectXlsx(
@@ -1539,6 +2164,15 @@ export async function downloadMiniProjectXlsx(
       break;
     case 'inventory-reorder-alert':
       buildInventoryWorkbook(wb);
+      break;
+    case 'rekap-nilai-ipk':
+      buildRekapNilaiIpkWorkbook(wb);
+      break;
+    case 'olah-data-kuesioner':
+      buildOlahKuesionerWorkbook(wb);
+      break;
+    case 'budget-bulanan-tabungan':
+      buildBudgetBulananWorkbook(wb);
       break;
     default:
       buildSalesReportWorkbook(wb);

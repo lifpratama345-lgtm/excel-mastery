@@ -700,6 +700,96 @@ export function evaluateExcelFormula(
       return { display: summary, textValue: summary, isError: false };
     }
 
+    case 'MEDIAN': {
+      const { values, error } = collectNumericValues(args, grid, visited);
+      if (error) return { display: error, isError: true };
+      if (values.length === 0) return { display: '#NUM!', isError: true };
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median =
+        sorted.length % 2 === 0
+          ? (sorted[mid - 1] + sorted[mid]) / 2
+          : sorted[mid];
+      return {
+        display: formatIndonesianNumber(median),
+        numericValue: median,
+        isError: false,
+      };
+    }
+
+    case 'SUMPRODUCT': {
+      if (args.length < 2) return { display: '#VALUE!', isError: true };
+      const arrays = args.map((arg) => {
+        const refs = arg.includes(':') ? expandRange(arg) : [arg];
+        return refs.map((ref) => {
+          const res = resolveScalarValue(ref, grid, visited);
+          return res.numericValue ?? 0;
+        });
+      });
+      const len = arrays[0].length;
+      if (len === 0 || arrays.some((arr) => arr.length !== len)) {
+        return { display: '#VALUE!', isError: true };
+      }
+      let total = 0;
+      for (let i = 0; i < len; i++) {
+        let prod = 1;
+        for (const arr of arrays) {
+          prod *= arr[i];
+        }
+        total += prod;
+      }
+      return {
+        display: formatIndonesianNumber(total),
+        numericValue: total,
+        isError: false,
+      };
+    }
+
+    case 'COUNTIFS': {
+      if (args.length < 2 || args.length % 2 !== 0) {
+        return { display: '#VALUE!', isError: true };
+      }
+      const pairs: { refs: string[]; crit: string }[] = [];
+      for (let i = 0; i < args.length; i += 2) {
+        const refs = expandRange(args[i]);
+        if (refs.length === 0) return { display: '#VALUE!', isError: true };
+        pairs.push({ refs, crit: args[i + 1] });
+      }
+      const len = pairs[0].refs.length;
+      let count = 0;
+      for (let idx = 0; idx < len; idx++) {
+        const ok = pairs.every((p) => {
+          const ref = p.refs[idx];
+          if (!ref) return false;
+          return matchesCriteria(getRawCellValue(grid, ref), p.crit);
+        });
+        if (ok) count++;
+      }
+      return {
+        display: formatIndonesianNumber(count),
+        numericValue: count,
+        isError: false,
+      };
+    }
+
+    case 'IFS': {
+      if (args.length < 2 || args.length % 2 !== 0) {
+        return { display: '#VALUE!', isError: true };
+      }
+      for (let i = 0; i < args.length; i += 2) {
+        const condExpr = args[i].trim();
+        const isTrueLiteral = condExpr.toUpperCase() === 'TRUE';
+        const matched = isTrueLiteral
+          ? true
+          : evaluateCondition(condExpr, grid, visited);
+        if (matched === null) return { display: '#VALUE!', isError: true };
+        if (matched) {
+          return resolveScalarValue(args[i + 1], grid, visited);
+        }
+      }
+      return { display: '#N/A', isError: true };
+    }
+
     default:
       return { display: '#NAME?', isError: true };
   }

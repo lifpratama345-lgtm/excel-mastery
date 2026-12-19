@@ -3,6 +3,7 @@ import type { User } from '@supabase/supabase-js';
 import { Loader2 } from 'lucide-react';
 import { AuthModal } from './components/AuthModal';
 import { FormulaLibrary } from './components/FormulaLibrary';
+import { LearningTrackModal } from './components/LearningTrackModal';
 import { Navbar } from './components/Navbar';
 import { PortfolioProfile } from './components/PortfolioProfile';
 import { PracticeWorkspace } from './components/PracticeWorkspace';
@@ -19,14 +20,17 @@ import {
   fetchExercisesWithFallback,
   fetchFormulasWithFallback,
   fetchModulesWithFallback,
+  fetchUserLearningTrack,
   fetchUserProfileData,
   fetchUserProgressFromSupabase,
   saveCompletedExerciseToSupabase,
+  saveUserLearningTrack,
 } from './services/supabaseData';
 import {
   AppScreen,
   CurriculumModule,
   FormulaCardItem,
+  LearningTrack,
   PracticeExercise,
   UserProgress,
 } from './types/excel';
@@ -96,6 +100,9 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [profileFullName, setProfileFullName] = useState<string | null>(null);
+  const [learningTrack, setLearningTrack] = useState<LearningTrack | null>(null);
+  const [trackChecked, setTrackChecked] = useState(false);
+  const [trackModalOpen, setTrackModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   // Load curriculum modules, exercises, and formula library from Supabase (with automatic fallback)
@@ -127,21 +134,31 @@ export default function App() {
         setProgress(EMPTY_PROGRESS);
         setAvatarUrl(null);
         setProfileFullName(null);
+        setLearningTrack(null);
+        setTrackChecked(false);
+        setTrackModalOpen(false);
         setActiveScreen('roadmap');
         return;
       }
 
       setProgress(EMPTY_PROGRESS);
+      setTrackChecked(false);
 
-      const [remote, profile] = await Promise.all([
+      const [remote, profile, track] = await Promise.all([
         fetchUserProgressFromSupabase(currentUser.id),
         fetchUserProfileData(currentUser.id),
+        fetchUserLearningTrack(currentUser.id),
       ]);
 
       if (!mounted) return;
 
       setAvatarUrl(profile.avatarUrl);
       setProfileFullName(profile.fullName);
+      setLearningTrack(track);
+      setTrackChecked(true);
+      if (!track) {
+        setTrackModalOpen(true);
+      }
 
       const completedIds = remote?.completedExerciseIds ?? [];
       const savedAttempts = loadUserAttemptStats(currentUser.id);
@@ -224,7 +241,19 @@ export default function App() {
     setProgress(EMPTY_PROGRESS);
     setAvatarUrl(null);
     setProfileFullName(null);
+    setLearningTrack(null);
+    setTrackChecked(false);
+    setTrackModalOpen(false);
     setActiveScreen('roadmap');
+  };
+
+  const handleSelectLearningTrack = (track: LearningTrack) => {
+    setLearningTrack(track);
+    setTrackChecked(true);
+    setTrackModalOpen(false);
+    if (user) {
+      void saveUserLearningTrack(user.id, track);
+    }
   };
 
   const handleExerciseAttempt = (
@@ -314,9 +343,12 @@ export default function App() {
         {activeScreen === 'roadmap' && (
           <RoadmapDashboard
             modules={modules}
+            exercises={exercises}
             progress={progress}
             isAuthenticated={true}
             userDisplayName={userDisplayName}
+            learningTrack={learningTrack}
+            onOpenTrackModal={() => setTrackModalOpen(true)}
             onOpenExercise={handleOpenExercise}
           />
         )}
@@ -329,6 +361,8 @@ export default function App() {
             exerciseId={activeExerciseId}
             completedExerciseIds={progress.completedExerciseIds}
             userDisplayName={userDisplayName}
+            learningTrack={learningTrack}
+            onSelectLearningTrack={handleSelectLearningTrack}
             onSelectExercise={setActiveExerciseId}
             onNextWeek={(nextModuleId, firstExerciseId) =>
               handleOpenExercise(firstExerciseId, nextModuleId)
@@ -353,6 +387,7 @@ export default function App() {
             userDisplayName={userDisplayName}
             userEmail={user.email ?? null}
             avatarUrl={avatarUrl}
+            learningTrack={learningTrack}
             onAvatarUpdated={setAvatarUrl}
             onGoToRoadmap={() => handleNavigate('roadmap')}
             onOpenAuth={() => setAuthModalOpen(true)}
@@ -367,6 +402,14 @@ export default function App() {
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
+      />
+
+      <LearningTrackModal
+        isOpen={trackChecked && trackModalOpen}
+        currentTrack={learningTrack}
+        canDismiss={Boolean(learningTrack)}
+        onSelect={handleSelectLearningTrack}
+        onClose={() => setTrackModalOpen(false)}
       />
     </div>
   );

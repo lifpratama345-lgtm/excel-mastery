@@ -183,20 +183,29 @@ export function analyzeFormulaMistake(
 
 const PATTERN_BY_EXERCISE: Record<string, string> = {
   'ex-w1-1': '=sel_sumber',
-  'ex-w1-2': '=sel_harga - sel_diskon',
+  'ex-w1-2': '=sel_uang_jajan - sel_pengeluaran',
   'ex-w1-3': '=sel_harga * sel_qty',
-  'ex-w1-4': '=sel_total / sel_jumlah_unit',
+  'ex-w1-4': '=sel_tagihan / sel_jumlah_orang',
   'ex-w1-5': '=SUM(sel_awal:sel_akhir)',
+  'ex-w1-avg': '=AVERAGE(sel_awal:sel_akhir)',
   'ex-w2-1': '=SUM(rentang_angka)',
-  'ex-w2-2': '=AVERAGE(rentang_angka)',
-  'ex-w2-4': '=SUMIF(rentang_kriteria, "kriteria", rentang_jumlah)',
+  'ex-w2-2': '=AVERAGE(rentang_nilai)',
+  'ex-w2-4': '=SUMIF(rentang_channel, "Shopee", rentang_omzet)',
   'ex-sumifs': '=SUMIFS(rentang_jumlah, rentang_kriteria1, "kriteria1", rentang_kriteria2, "kriteria2")',
-  'ex-if': '=IF(kondisi, "hasil_jika_benar", "hasil_jika_salah")',
+  'ex-umkm-hpp': '=sel_harga_jual - sel_hpp',
+  'ex-kuesioner': '=MEDIAN(rentang_skor)',
+  'ex-if': '=IF(sel_stok<=sel_min_stok, "Restock", "Aman")',
   'ex-iferror': '=IFERROR(rumus_utama, "nilai_jika_error")',
+  'ex-hr-countifs': '=COUNTIFS(rentang_divisi, "Operations", rentang_status, "Terlambat")',
+  'ex-mhs-ifs': '=IFS(sel>=85, "A", sel>=75, "B", sel>=65, "C", sel>=0, "D")',
+  'ex-mhs-countif': '=COUNTIF(rentang_jawaban, "Setuju")',
   'ex-trim': '=TRIM(sel_teks)',
+  'ex-proper': '=PROPER(sel_teks)',
   'ex-textjoin': '=TEXTJOIN("pemisah", TRUE, rentang_teks)',
   'ex-xlookup': '=XLOOKUP(nilai_dicari, kolom_pencarian, kolom_hasil)',
+  'ex-vendor-vlookup': '=VLOOKUP(sel_cari, tabel_referensi, nomor_kolom, FALSE)',
   'ex-indexmatch': '=INDEX(kolom_hasil, MATCH("nilai_dicari", kolom_pencarian, 0))',
+  'ex-mhs-sumproduct': '=SUMPRODUCT(rentang_sks, rentang_bobot)',
   'ex-filter': '=FILTER(tabel_data, kondisi_rentang>nilai)',
 };
 
@@ -205,6 +214,7 @@ const FUNCTION_HINT_BY_EXERCISE: Record<string, string> = {
   'ex-w1-2': 'Gunakan operator pengurangan (-) antar sel.',
   'ex-w1-3': 'Gunakan operator perkalian (*) antar sel.',
   'ex-w1-4': 'Gunakan operator pembagian (/) antar sel.',
+  'ex-umkm-hpp': 'Gunakan operator pengurangan (-) antara Harga Jual dan HPP.',
 };
 
 export function getProgressiveHints(

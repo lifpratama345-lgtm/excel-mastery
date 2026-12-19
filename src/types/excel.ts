@@ -12,6 +12,10 @@ export type FormulaCategory =
   | 'Teks'
   | 'Dynamic Arrays';
 
+export type LearningTrack = 'office' | 'umkm' | 'student' | 'beginner';
+
+export type ExerciseSegmentTag = 'Dasar' | 'Kantor' | 'UMKM' | 'Mahasiswa';
+
 export interface CurriculumModule {
   id: string;
   monthId: MonthId;
@@ -71,17 +75,27 @@ export interface PracticeExercise {
   prevExerciseId?: string;
   nextExerciseId?: string;
   formatAsNumber?: boolean;
+  segmentTag?: ExerciseSegmentTag;
+  recommendedTracks?: LearningTrack[];
 }
 
 export interface MiniProjectBadge {
   id: string;
   title: string;
   description: string;
-  icon: 'award' | 'fact_check' | 'wallet' | 'boxes';
+  icon:
+    | 'award'
+    | 'fact_check'
+    | 'wallet'
+    | 'boxes'
+    | 'graduation_cap'
+    | 'bar_chart'
+    | 'piggy_bank';
   unlocked: boolean;
   filename: string;
   sheetTitle: string;
   tags: string[];
+  recommendedTracks?: LearningTrack[];
   columns: string[];
   rows: (string | number)[][];
 }
