@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search } from 'lucide-react';
+import { ArrowRight, Check, Copy, Search } from 'lucide-react';
 import { FormulaCardItem, FormulaCategory } from '../types/excel';
 
 interface FormulaLibraryProps {
@@ -16,21 +16,78 @@ const CATEGORIES: FormulaCategory[] = [
   'Dynamic Arrays',
 ];
 
+const USE_CASE_KEYWORDS: Record<string, string> = {
+  xlookup: 'cari data pencarian lookup harga sku tabel modern pengganti vlookup',
+  vlookup: 'cari data pencarian vertikal lookup harga sku tabel',
+  sum: 'jumlah total penjumlahan omzet angka dasar',
+  average: 'rata-rata mean nilai tengah omzet statistik dasar',
+  sumif: 'jumlah bersyarat kondisi satu kriteria cabang kota',
+  sumifs: 'jumlah bersyarat banyak kondisi multi kriteria rekap penjualan',
+  if: 'logika kondisi jika benar salah target status otomatis',
+  iferror: 'error tangkap #n/a #div/0! rapikan pesan gagal fallback',
+  filter: 'saring data filter dinamis array kondisi laporan otomatis',
+  trim: 'rapikan teks hapus spasi ganda berlebih bersihkan data cleaning',
+  textjoin: 'gabung teks gabungkan sel rapikan daftar pemisah koma',
+  'index-match': 'cari data dua arah lookup fleksibel posisi baris matriks',
+  indexmatch: 'cari data dua arah lookup fleksibel posisi baris matriks',
+};
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback for restricted iframe permissions
+    }
+  }
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) {
   const [selectedCategory, setSelectedCategory] =
     useState<FormulaCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopy = async (id: string, syntax: string) => {
+    const ok = await copyTextToClipboard(syntax);
+    if (ok) {
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === id ? null : prev));
+      }, 2000);
+    }
+  };
 
   const filtered = formulas.filter((item) => {
     const matchesCategory =
       selectedCategory === 'All' || item.category === selectedCategory;
     const q = searchQuery.trim().toLowerCase();
+    const idKey = item.id.toLowerCase();
+    const nameKey = item.name.toLowerCase().replace(/\s+/g, '');
+    const extraKeywords =
+      USE_CASE_KEYWORDS[idKey] || USE_CASE_KEYWORDS[nameKey] || '';
     const matchesQuery =
       !q ||
       item.name.toLowerCase().includes(q) ||
       item.description.toLowerCase().includes(q) ||
       item.syntax.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q);
+      item.category.toLowerCase().includes(q) ||
+      extraKeywords.includes(q);
     return matchesCategory && matchesQuery;
   });
 
@@ -44,11 +101,11 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
           </h1>
           <p className="font-body text-base leading-6 text-on-surface-muted max-w-prose">
             Referensi cepat rumus Excel paling sering dipakai di dunia kerja,
-            lengkap dengan sintaks dan contoh langsung.
+            lengkap dengan salin cepat dan latihan langsung.
           </p>
         </div>
 
-        <div className="w-full md:w-80">
+        <div className="w-full md:w-96">
           <label htmlFor="formula-search" className="sr-only">
             Cari rumus Excel
           </label>
@@ -62,8 +119,8 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari rumus (mis. XLOOKUP, IF)..."
-              className="w-full min-h-[44px] sm:min-h-0 pl-10 pr-4 py-2.5 sm:py-2 bg-surface-card border border-border-neutral rounded-sm font-body text-sm text-on-surface focus:outline-none focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary"
+              placeholder="Cari rumus: cari data, rata-rata, rapikan teks..."
+              className="w-full min-h-[44px] sm:min-h-[42px] pl-10 pr-4 py-2 bg-surface-card border border-border-neutral rounded-sm font-body text-sm text-on-surface focus:outline-none focus:border-emerald-primary focus:ring-1 focus:ring-emerald-primary"
             />
           </div>
         </div>
@@ -102,41 +159,67 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
           aria-label="Daftar Rumus Excel"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch"
         >
-          {filtered.map((item) => (
-            <article
-              key={item.id}
-              className="min-w-0 bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-4 h-full"
-            >
-              <div className="flex flex-col gap-2.5 min-w-0">
-                <header className="flex items-center justify-between gap-2">
-                  <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-emerald-deep">
-                    {item.name}
-                  </h2>
-                  <span className="bg-mint-tint text-on-mint-tint px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap shrink-0">
-                    {item.category}
-                  </span>
-                </header>
-                <p className="font-body text-sm leading-[21px] text-on-surface-muted">
-                  {item.description}
-                </p>
-                <div className="bg-mint-soft text-on-mint-soft rounded-sm p-2.5 overflow-x-auto touch-pan-x">
-                  <code className="font-mono text-xs font-medium whitespace-nowrap">
-                    {item.syntax}
-                  </code>
+          {filtered.map((item) => {
+            const isCopied = copiedId === item.id;
+            return (
+              <article
+                key={item.id}
+                className="min-w-0 bg-surface-card border border-border-neutral rounded-md p-6 flex flex-col justify-between gap-4 h-full"
+              >
+                <div className="flex flex-col gap-2.5 min-w-0">
+                  <header className="flex items-center justify-between gap-2">
+                    <h2 className="font-headline text-[22px] leading-[30px] font-bold tracking-tight text-emerald-deep">
+                      {item.name}
+                    </h2>
+                    <span className="font-label text-xs font-semibold text-emerald-forest whitespace-nowrap shrink-0">
+                      {item.category}
+                    </span>
+                  </header>
+                  <p className="font-body text-sm leading-[21px] text-on-surface-muted">
+                    {item.description}
+                  </p>
+                  <div className="bg-mint-soft text-on-mint-soft rounded-sm p-2.5 overflow-x-auto touch-pan-x">
+                    <code className="font-mono text-xs font-medium whitespace-nowrap">
+                      {item.syntax}
+                    </code>
+                  </div>
                 </div>
-              </div>
 
-              <footer className="pt-3 border-t border-border-neutral flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => onTryFormula(item.exerciseId)}
-                  className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-surface-card text-emerald-forest border border-emerald-primary hover:bg-mint-soft px-4 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
-                >
-                  Coba di Playground
-                </button>
-              </footer>
-            </article>
-          ))}
+                <footer className="pt-3 border-t border-border-neutral flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(item.id, item.syntax)}
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold border transition-colors duration-120 cursor-pointer whitespace-nowrap ${
+                      isCopied
+                        ? 'bg-mint-soft text-emerald-deep border-emerald-primary'
+                        : 'bg-surface text-on-surface-muted border-border-neutral hover:bg-mint-soft hover:text-emerald-deep hover:border-mint-tint'
+                    }`}
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Tersalin!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copy Rumus</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onTryFormula(item.exerciseId)}
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Latihan Rumus Ini</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </footer>
+              </article>
+            );
+          })}
         </section>
       ) : (
         <div className="bg-surface-card border border-border-neutral rounded-md p-10 text-center flex flex-col items-center gap-3">
@@ -162,3 +245,4 @@ export function FormulaLibrary({ formulas, onTryFormula }: FormulaLibraryProps) 
     </div>
   );
 }
+

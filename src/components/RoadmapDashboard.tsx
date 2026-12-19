@@ -6,7 +6,8 @@ interface RoadmapDashboardProps {
   modules: CurriculumModule[];
   progress: UserProgress;
   isAuthenticated: boolean;
-  onOpenExercise: (exerciseId: string) => void;
+  userDisplayName?: string;
+  onOpenExercise: (exerciseId: string, moduleId?: string) => void;
 }
 
 const MONTH_TABS: { id: MonthId; label: string }[] = [
@@ -21,6 +22,7 @@ export function RoadmapDashboard({
   modules,
   progress,
   isAuthenticated,
+  userDisplayName,
   onOpenExercise,
 }: RoadmapDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<MonthId>('month-1');
@@ -32,6 +34,15 @@ export function RoadmapDashboard({
     Math.round((totalExercisesDone / 32) * 100)
   );
   const todayXp = isAuthenticated ? progress.todayXp : 0;
+
+  const firstName = (userDisplayName ?? '')
+    .trim()
+    .split(/\s+/)[0] || 'Teman';
+
+  const greetingText =
+    progressPercent === 0
+      ? `Halo ${firstName}! Mulai dari Week 1 dulu yuk, cuma butuh 10 menit.`
+      : `Halo ${firstName}! Lanjutkan progres belajarmu hari ini.`;
 
   const getModuleComputed = (
     mod: CurriculumModule,
@@ -101,23 +112,21 @@ export function RoadmapDashboard({
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-8 flex flex-col gap-2 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center bg-emerald-primary text-on-emerald-primary px-2.5 py-1 rounded-full font-label text-xs font-semibold whitespace-nowrap">
-                Kurikulum 12 Minggu
-              </span>
-              <span className="font-label text-xs font-semibold text-mint-tint tabular-nums">
-                Minggu {activeWeekNumber} dari 12
-              </span>
+            <div className="flex flex-wrap items-center gap-2 font-label text-xs font-semibold text-mint-tint tabular-nums">
+              <span>Kurikulum 12 Minggu</span>
+              <span aria-hidden="true">·</span>
+              <span>Minggu {activeWeekNumber} dari 12</span>
             </div>
             <h1
               id="hero-level-title"
-              className="font-headline text-[28px] leading-[36px] sm:text-[36px] sm:leading-[44px] font-extrabold tracking-tight text-on-emerald-deep text-balance"
+              className="font-headline text-[28px] leading-[36px] sm:text-[34px] sm:leading-[42px] font-extrabold tracking-tight text-on-emerald-deep text-balance"
             >
-              Level: Beginner (Month 1)
+              {isAuthenticated ? greetingText : 'Level: Beginner (Month 1)'}
             </h1>
-            <p className="font-body text-base leading-6 text-mint-tint max-w-prose text-pretty">
-              Selesaikan latihan agregasi data minggu ini untuk membuka modul
-              Logika &amp; Kondisi IF.
+            <p className="font-body text-sm sm:text-base leading-6 text-mint-tint max-w-prose text-pretty">
+              {progressPercent === 0
+                ? 'Ikuti studi kasus bisnis nyata langkah demi langkah langsung di browser.'
+                : 'Selesaikan latihan minggu ini untuk membuka modul berikutnya di kurikulum 3 bulan.'}
             </p>
           </div>
 
@@ -285,7 +294,10 @@ export function RoadmapDashboard({
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
+                        onOpenExercise(
+                          mod.exerciseIds[0] ?? 'ex-w1-1',
+                          mod.id
+                        )
                       }
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-mint-soft text-on-mint-soft hover:bg-mint-tint px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
@@ -296,13 +308,15 @@ export function RoadmapDashboard({
                   {isInProgress && (
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        const nextIncomplete = mod.exerciseIds.find(
+                          (id) => !completedIds.includes(id)
+                        );
                         onOpenExercise(
-                          mod.id === 'm1-w2'
-                            ? 'ex-w2-4'
-                            : mod.exerciseIds[0] ?? 'ex-w2-4'
-                        )
-                      }
+                          nextIncomplete ?? mod.exerciseIds[0] ?? 'ex-w1-1',
+                          mod.id
+                        );
+                      }}
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       Lanjutkan
@@ -313,7 +327,10 @@ export function RoadmapDashboard({
                     <button
                       type="button"
                       onClick={() =>
-                        onOpenExercise(mod.exerciseIds[0] ?? 'ex-w1-1')
+                        onOpenExercise(
+                          mod.exerciseIds[0] ?? 'ex-w1-1',
+                          mod.id
+                        )
                       }
                       className="inline-flex items-center justify-center min-h-[40px] sm:min-h-0 bg-emerald-primary text-on-emerald-primary hover:bg-emerald-forest hover:text-on-emerald-forest px-3.5 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer whitespace-nowrap shrink-0"
                     >

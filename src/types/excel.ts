@@ -49,6 +49,7 @@ export interface PracticeExercise {
   monthLabel: string;
   weekLabel: string;
   lessonLabel: string;
+  shortLabel?: string;
   lessonIndex: number;
   totalInSet: number;
   title: string;

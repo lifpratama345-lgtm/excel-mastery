@@ -83,7 +83,8 @@ function saveUserAttemptStats(
 
 export default function App() {
   const [activeScreen, setActiveScreen] = useState<AppScreen>('roadmap');
-  const [activeExerciseId, setActiveExerciseId] = useState<string>('ex-w2-4');
+  const [activeModuleId, setActiveModuleId] = useState<string>('m1-w1');
+  const [activeExerciseId, setActiveExerciseId] = useState<string>('ex-w1-1');
   const [progress, setProgress] = useState<UserProgress>(EMPTY_PROGRESS);
 
   const [modules, setModules] = useState<CurriculumModule[]>(CURRICULUM_MODULES);
@@ -196,8 +197,16 @@ export default function App() {
     };
   }, []);
 
-  const handleOpenExercise = (exerciseId: string) => {
+  const handleOpenExercise = (exerciseId: string, moduleId?: string) => {
     if (!user) return;
+    const resolvedModule =
+      (moduleId ? modules.find((m) => m.id === moduleId) : undefined) ??
+      modules.find((m) => m.exerciseIds.includes(exerciseId)) ??
+      modules.find((m) => m.id === exercises[exerciseId]?.moduleId) ??
+      modules.find((m) => m.exerciseIds.length > 0);
+    if (resolvedModule) {
+      setActiveModuleId(resolvedModule.id);
+    }
     setActiveExerciseId(exerciseId);
     setActiveScreen('practice');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -307,16 +316,24 @@ export default function App() {
             modules={modules}
             progress={progress}
             isAuthenticated={true}
+            userDisplayName={userDisplayName}
             onOpenExercise={handleOpenExercise}
           />
         )}
 
         {activeScreen === 'practice' && (
           <PracticeWorkspace
+            modules={modules}
+            activeModuleId={activeModuleId}
             exercises={exercises}
             exerciseId={activeExerciseId}
             completedExerciseIds={progress.completedExerciseIds}
+            userDisplayName={userDisplayName}
             onSelectExercise={setActiveExerciseId}
+            onNextWeek={(nextModuleId, firstExerciseId) =>
+              handleOpenExercise(firstExerciseId, nextModuleId)
+            }
+            onBackToRoadmap={() => handleNavigate('roadmap')}
             onExerciseAttempt={handleExerciseAttempt}
           />
         )}

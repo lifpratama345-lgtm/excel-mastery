@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -9,19 +11,37 @@ import {
   Lightbulb,
   Play,
   RotateCcw,
+  Trophy,
 } from 'lucide-react';
 import {
-  CORE_FIVE_EXERCISE_IDS,
+  MODULE_OVERVIEWS,
+  MONTH_LABELS,
   PRACTICE_EXERCISES,
 } from '../data/curriculum';
-import { GridCell, PracticeExercise } from '../types/excel';
+import {
+  CurriculumModule,
+  GridCell,
+  PracticeExercise,
+} from '../types/excel';
 import { evaluateExcelFormula } from '../utils/formulaEvaluator';
+import {
+  analyzeFormulaMistake,
+  getProgressiveHints,
+  SmartErrorFeedback,
+} from '../utils/smartFeedback';
+import { CelebrationConfetti } from './CelebrationConfetti';
+import { MilestoneCard } from './MilestoneCard';
 
 interface PracticeWorkspaceProps {
+  modules: CurriculumModule[];
+  activeModuleId: string;
   exercises: Record<string, PracticeExercise>;
   exerciseId: string;
   completedExerciseIds: string[];
+  userDisplayName?: string;
   onSelectExercise: (exerciseId: string) => void;
+  onNextWeek: (nextModuleId: string, firstExerciseId: string) => void;
+  onBackToRoadmap: () => void;
   onExerciseAttempt: (
     exerciseId: string,
     isCorrect: boolean,
@@ -33,28 +53,128 @@ interface PracticeWorkspaceProps {
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
-const CORE_LABELS: Record<string, string> = {
-  'ex-w2-1': '1. SUM',
-  'ex-if': '2. IF',
-  'ex-trim': '3. TRIM',
-  'ex-w2-4': '4. SUMIF',
-  'ex-xlookup': '5. XLOOKUP',
-};
-
 type FeedbackState = 'idle' | 'success' | 'error';
 
 export function PracticeWorkspace({
+  modules,
+  activeModuleId,
   exercises,
   exerciseId,
   completedExerciseIds,
+  userDisplayName = 'Pengguna',
   onSelectExercise,
+  onNextWeek,
+  onBackToRoadmap,
   onExerciseAttempt,
 }: PracticeWorkspaceProps) {
-  const exercise =
-    exercises[exerciseId] ??
-    exercises['ex-w2-4'] ??
-    PRACTICE_EXERCISES['ex-w2-4'];
+  const activeModule = useMemo(() => {
+    const byId = modules.find((m) => m.id === activeModuleId);
+    if (byId && byId.exerciseIds.length > 0) return byId;
 
+    const byExercise = modules.find((m) => m.exerciseIds.includes(exerciseId));
+    if (byExercise) return byExercise;
+
+    return modules.find((m) => m.exerciseIds.length > 0) ?? modules[0];
+  }, [modules, activeModuleId, exerciseId]);
+
+  const weekExercises = useMemo(() => {
+    if (!activeModule) return [PRACTICE_EXERCISES['ex-w1-1']];
+    const list = activeModule.exerciseIds
+      .map((id) => exercises[id] ?? PRACTICE_EXERCISES[id])
+      .filter((ex): ex is PracticeExercise => Boolean(ex));
+    return list.length > 0 ? list : [PRACTICE_EXERCISES['ex-w1-1']];
+  }, [activeModule, exercises]);
+
+  const nextModule = useMemo(() => {
+    if (!activeModule) return null;
+    const currentModIdx = modules.findIndex((m) => m.id === activeModule.id);
+    if (currentModIdx === -1) return null;
+    for (let i = currentModIdx + 1; i < modules.length; i++) {
+      if (modules[i].exerciseIds.length > 0) {
+        return modules[i];
+      }
+    }
+    return null;
+  }, [modules, activeModule]);
+
+  const currentIdx = Math.max(
+    0,
+    weekExercises.findIndex((ex) => ex.id === exerciseId)
+  );
+  const exercise = weekExercises[currentIdx];
+  const prevExercise = currentIdx > 0 ? weekExercises[currentIdx - 1] : null;
+  const nextExercise =
+    currentIdx < weekExercises.length - 1
+      ? weekExercises[currentIdx + 1]
+      : null;
+
+  const isWeekCompleted =
+    weekExercises.length > 0 &&
+    weekExercises.every((ex) => completedExerciseIds.includes(ex.id));
+
+  const monthActiveModules = useMemo(() => {
+    if (!activeModule) return [];
+    return modules.filter(
+      (m) => m.monthId === activeModule.monthId && m.exerciseIds.length > 0
+    );
+  }, [modules, activeModule]);
+
+  const isMonthCompleted =
+    monthActiveModules.length > 0 &&
+    monthActiveModules.every((m) =>
+      m.exerciseIds.every((id) => completedExerciseIds.includes(id))
+    );
+
+  const weekTotalXp = useMemo(
+    () => weekExercises.reduce((sum, ex) => sum + ex.xpReward, 0),
+    [weekExercises]
+  );
+
+  const monthTotalXp = useMemo(() => {
+    const ids = new Set<string>();
+    for (const m of monthActiveModules) {
+      for (const id of m.exerciseIds) ids.add(id);
+    }
+    let total = 0;
+    for (const id of ids) {
+      total += (exercises[id] ?? PRACTICE_EXERCISES[id])?.xpReward ?? 0;
+    }
+    return total;
+  }, [monthActiveModules, exercises]);
+
+  const moduleOverview = activeModule
+    ? MODULE_OVERVIEWS[activeModule.id] ?? {
+        goal: activeModule.description,
+        points: weekExercises.map(
+          (ex) => `${ex.shortLabel || ex.lessonLabel}: ${ex.title}`
+        ),
+      }
+    : null;
+
+  const breadcrumbMonth = activeModule
+    ? MONTH_LABELS[activeModule.monthId]
+    : exercise.monthLabel;
+  const breadcrumbWeek = activeModule?.weekLabel ?? exercise.weekLabel;
+  const breadcrumbLesson = `Latihan ${currentIdx + 1}`;
+
+  const nextModuleMonthShort = nextModule
+    ? MONTH_LABELS[nextModule.monthId].split(':')[0]
+    : '';
+  const isCrossMonth = Boolean(
+    activeModule && nextModule && activeModule.monthId !== nextModule.monthId
+  );
+  const nextWeekButtonLabel = nextModule
+    ? isCrossMonth
+      ? `Lanjut ke ${nextModuleMonthShort}: ${nextModule.weekLabel}`
+      : `Lanjut ke ${nextModule.weekLabel}`
+    : '';
+
+  const progressiveHints = useMemo(
+    () => getProgressiveHints(exercise),
+    [exercise]
+  );
+
+  const [overviewOpen, setOverviewOpen] = useState<boolean>(true);
   const [grid, setGrid] = useState<Record<string, GridCell>>(() => ({
     ...exercise.grid,
   }));
@@ -62,32 +182,31 @@ export function PracticeWorkspace({
   const [formulaInput, setFormulaInput] = useState<string>(
     exercise.initialFormula
   );
-  const [hintOpen, setHintOpen] = useState<boolean>(false);
+  const [hintStep, setHintStep] = useState<0 | 1 | 2 | 3>(0);
   const [feedback, setFeedback] = useState<FeedbackState>(
     completedExerciseIds.includes(exercise.id) ? 'success' : 'idle'
   );
+  const [smartError, setSmartError] = useState<SmartErrorFeedback | null>(null);
   const [evaluatedOutput, setEvaluatedOutput] = useState<string | null>(null);
   const [lastEarnedXp, setLastEarnedXp] = useState<number | null>(null);
+  const [celebrationKey, setCelebrationKey] = useState<string | null>(null);
 
   useEffect(() => {
-    const nextEx =
-      exercises[exerciseId] ??
-      exercises['ex-w2-4'] ??
-      PRACTICE_EXERCISES['ex-w2-4'];
-    setGrid({ ...nextEx.grid });
-    setActiveCell(nextEx.targetCell);
-    setFormulaInput(nextEx.initialFormula);
-    setHintOpen(false);
+    setGrid({ ...exercise.grid });
+    setActiveCell(exercise.targetCell);
+    setFormulaInput(exercise.initialFormula);
+    setHintStep(0);
+    setSmartError(null);
     setEvaluatedOutput(null);
     setLastEarnedXp(null);
 
-    const alreadyDone = completedExerciseIds.includes(nextEx.id);
-    if (alreadyDone) {
-      setFeedback('success');
-    } else {
-      setFeedback('idle');
-    }
-  }, [exerciseId, exercises]);
+    const alreadyDone = completedExerciseIds.includes(exercise.id);
+    setFeedback(alreadyDone ? 'success' : 'idle');
+  }, [exercise.id, exercise.grid, exercise.targetCell, exercise.initialFormula]);
+
+  useEffect(() => {
+    setOverviewOpen(true);
+  }, [activeModule?.id]);
 
   const handleSelectCell = (ref: string) => {
     setActiveCell(ref);
@@ -147,9 +266,30 @@ export function PracticeWorkspace({
     setActiveCell(exercise.targetCell);
     setEvaluatedOutput(res.display);
     setFeedback(isCorrect ? 'success' : 'error');
+    setSmartError(
+      isCorrect ? null : analyzeFormulaMistake(input, exercise, res.display)
+    );
     setLastEarnedXp(
       isCorrect && !wasAlreadyCompleted ? exercise.xpReward : null
     );
+
+    if (isCorrect && !wasAlreadyCompleted) {
+      const nextCompletedSet = new Set([...completedExerciseIds, exercise.id]);
+      const justFinishedWeek =
+        weekExercises.length > 0 &&
+        weekExercises.every((ex) => nextCompletedSet.has(ex.id));
+      const justFinishedMonth =
+        monthActiveModules.length > 0 &&
+        monthActiveModules.every((m) =>
+          m.exerciseIds.every((id) => nextCompletedSet.has(id))
+        );
+      if (justFinishedMonth) {
+        setCelebrationKey(`month-${activeModule?.monthId}-${Date.now()}`);
+      } else if (justFinishedWeek) {
+        setCelebrationKey(`week-${activeModule?.id}-${Date.now()}`);
+      }
+    }
+
     onExerciseAttempt(exercise.id, isCorrect, exercise.xpReward, input);
   };
 
@@ -170,8 +310,9 @@ export function PracticeWorkspace({
     setActiveCell(exercise.targetCell);
     setFormulaInput(exercise.initialFormula);
     setEvaluatedOutput(null);
+    setSmartError(null);
     setLastEarnedXp(null);
-    setFeedback(exercise.defaultSolved ? 'success' : 'idle');
+    setFeedback(completedExerciseIds.includes(exercise.id) ? 'success' : 'idle');
   };
 
   const renderInstruction = () => {
@@ -213,28 +354,93 @@ export function PracticeWorkspace({
 
   const targetColLetter = exercise.targetCell.replace(/\d+/, '');
 
+  const milestoneTitle = isMonthCompleted
+    ? breadcrumbMonth
+    : `${breadcrumbWeek}: ${activeModule?.title ?? ''}`.trim();
+  const milestoneXp = isMonthCompleted ? monthTotalXp : weekTotalXp;
+  const milestoneSubtitle = isMonthCompleted
+    ? `Seluruh modul aktif ${breadcrumbMonth} berhasil diselesaikan 100%.`
+    : `Semua ${weekExercises.length} latihan ${breadcrumbWeek} berhasil diselesaikan 100%.`;
+
   return (
     <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-4">
-      {/* Quick 5 Built-In Exercises Switcher */}
+      <CelebrationConfetti triggerKey={celebrationKey} />
+      {/* Collapsible Module Overview / Mini-Intro */}
+      {moduleOverview && (
+        <section
+          aria-label="Ringkasan Modul"
+          className="bg-mint-soft border border-mint-tint rounded-md px-4 py-3 flex flex-col gap-2.5"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-7 h-7 rounded-sm bg-emerald-primary/20 text-emerald-deep flex items-center justify-center shrink-0">
+                <BookOpen className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <h2 className="font-headline text-sm sm:text-base font-bold text-emerald-deep truncate">
+                Ringkasan Modul: {activeModule?.title ?? breadcrumbWeek}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setOverviewOpen((prev) => !prev)}
+              aria-expanded={overviewOpen}
+              className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-sm bg-surface-card border border-mint-tint text-emerald-forest hover:bg-mint-tint font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>{overviewOpen ? 'Sembunyikan' : 'Lihat Ringkasan'}</span>
+              {overviewOpen ? (
+                <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
+          {overviewOpen && (
+            <div className="flex flex-col gap-2 pt-1 border-t border-mint-tint/80">
+              <p className="font-body text-xs sm:text-sm text-on-mint-soft leading-relaxed">
+                {moduleOverview.goal}
+              </p>
+              <ul className="grid grid-cols-1 md:grid-cols-3 gap-1.5 sm:gap-2.5">
+                {moduleOverview.points.map((point) => (
+                  <li
+                    key={point}
+                    className="flex items-start gap-2 font-body text-xs text-emerald-deep/90"
+                  >
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 text-emerald-primary shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Active Week Exercises Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 bg-surface-card border border-border-neutral rounded-md px-3 sm:px-4 py-2.5">
         <span className="font-label text-xs font-semibold text-on-surface-muted shrink-0">
-          Latihan Inti Interaktif:
+          {breadcrumbWeek} · {activeModule?.title ?? 'Latihan Excel'}:
         </span>
         <div
           role="tablist"
-          aria-label="Pilih Latihan Rumus Excel"
+          aria-label={`Pilih Latihan ${breadcrumbWeek}`}
           className="flex flex-wrap items-center gap-1.5"
         >
-          {CORE_FIVE_EXERCISE_IDS.map((id) => {
-            const isActive = exercise.id === id;
-            const isDone = completedExerciseIds.includes(id);
+          {weekExercises.map((ex, idx) => {
+            const isActive = exercise.id === ex.id;
+            const isDone = completedExerciseIds.includes(ex.id);
+            const label = ex.shortLabel || ex.lessonLabel;
             return (
               <button
-                key={id}
+                key={ex.id}
                 role="tab"
                 type="button"
                 aria-selected={isActive}
-                onClick={() => onSelectExercise(id)}
+                onClick={() => onSelectExercise(ex.id)}
                 className={`inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-sm font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-emerald-primary text-on-emerald-primary'
@@ -249,7 +455,9 @@ export function PracticeWorkspace({
                     aria-hidden="true"
                   />
                 )}
-                <span>{CORE_LABELS[id]}</span>
+                <span>
+                  {idx + 1}. {label}
+                </span>
               </button>
             );
           })}
@@ -267,12 +475,12 @@ export function PracticeWorkspace({
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-1.5 font-label text-xs font-semibold text-emerald-forest"
             >
-              <span>{exercise.monthLabel}</span>
+              <span>{breadcrumbMonth}</span>
               <span aria-hidden="true">/</span>
-              <span>{exercise.weekLabel}</span>
+              <span>{breadcrumbWeek}</span>
               <span aria-hidden="true">/</span>
               <span className="text-on-surface-muted">
-                {exercise.lessonLabel}
+                {breadcrumbLesson}
               </span>
             </nav>
 
@@ -301,12 +509,12 @@ export function PracticeWorkspace({
               </p>
             </div>
 
-            {/* Collapsible Hint Button */}
+            {/* Progressive 3-Step Hint System */}
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => setHintOpen((prev) => !prev)}
-                aria-expanded={hintOpen}
+                onClick={() => setHintStep((prev) => (prev === 0 ? 1 : 0))}
+                aria-expanded={hintStep > 0}
                 className="inline-flex items-center justify-between w-full min-h-[44px] px-4 py-2.5 bg-surface border border-border-neutral hover:bg-mint-soft rounded-sm font-label text-xs font-semibold text-on-surface transition-colors duration-120 cursor-pointer"
               >
                 <span className="inline-flex items-center gap-1.5">
@@ -314,9 +522,9 @@ export function PracticeWorkspace({
                     className="w-4 h-4 text-amber-accent"
                     aria-hidden="true"
                   />
-                  <span>Lihat Hint</span>
+                  <span>{hintStep > 0 ? 'Tutup Hint' : 'Lihat Hint'}</span>
                 </span>
-                {hintOpen ? (
+                {hintStep > 0 ? (
                   <ChevronUp
                     className="w-4 h-4 text-on-surface-muted"
                     aria-hidden="true"
@@ -329,38 +537,81 @@ export function PracticeWorkspace({
                 )}
               </button>
 
-              {hintOpen && (
-                <div className="bg-surface border border-border-neutral rounded-sm p-4 flex flex-col gap-2">
-                  <p className="font-body text-[13px] text-on-surface-muted">
-                    {exercise.hintExplanation}
-                  </p>
-                  <code className="font-mono text-xs bg-mint-soft text-on-mint-soft px-2 py-1.5 rounded-xs overflow-x-auto">
-                    {exercise.hintFormula}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveCell(exercise.targetCell);
-                      setFormulaInput(exercise.hintFormula);
-                    }}
-                    className="self-start min-h-[36px] py-1 font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer"
-                  >
-                    Salin ke Formula Bar
-                  </button>
+              {hintStep >= 1 && (
+                <div className="bg-surface border border-border-neutral rounded-sm p-4 flex flex-col gap-3">
+                  {/* Hint 1: Nama Fungsi */}
+                  <div className="flex flex-col gap-1">
+                    <span className="font-label text-xs font-semibold text-emerald-forest">
+                      Hint 1 · Nama Fungsi
+                    </span>
+                    <p className="font-body text-[13px] text-on-surface leading-relaxed">
+                      {progressiveHints.functionHint}
+                    </p>
+                  </div>
+
+                  {/* Hint 2: Pola / Struktur Rumus */}
+                  {hintStep >= 2 ? (
+                    <div className="flex flex-col gap-1 pt-2.5 border-t border-border-neutral">
+                      <span className="font-label text-xs font-semibold text-emerald-forest">
+                        Hint 2 · Pola Rumus
+                      </span>
+                      <p className="font-body text-xs text-on-surface-muted">
+                        {progressiveHints.explanation}
+                      </p>
+                      <code className="font-mono text-xs bg-mint-soft text-on-mint-soft px-2.5 py-1.5 rounded-xs overflow-x-auto">
+                        {progressiveHints.patternHint}
+                      </code>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setHintStep(2)}
+                      className="self-start min-h-[36px] px-3 py-1.5 rounded-sm bg-mint-soft border border-mint-tint text-emerald-deep hover:bg-mint-tint font-label text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Lihat Hint 2: Pola Rumus
+                    </button>
+                  )}
+
+                  {/* Step 3: Tampilkan Jawaban */}
+                  {hintStep >= 3 ? (
+                    <div className="flex flex-col gap-1.5 pt-2.5 border-t border-border-neutral">
+                      <span className="font-label text-xs font-semibold text-amber-accent">
+                        Jawaban Lengkap
+                      </span>
+                      <code className="font-mono text-xs bg-mint-tint text-emerald-deep px-2.5 py-1.5 rounded-xs overflow-x-auto font-semibold">
+                        {progressiveHints.answerFormula}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveCell(exercise.targetCell);
+                          setFormulaInput(progressiveHints.answerFormula);
+                        }}
+                        className="self-start min-h-[36px] py-1 font-label text-xs font-semibold text-emerald-forest hover:text-emerald-deep underline cursor-pointer"
+                      >
+                        Salin ke Formula Bar
+                      </button>
+                    </div>
+                  ) : hintStep === 2 ? (
+                    <button
+                      type="button"
+                      onClick={() => setHintStep(3)}
+                      className="self-start min-h-[36px] px-3 py-1.5 rounded-sm bg-amber-soft text-on-amber-soft border border-amber-accent/40 hover:bg-amber-accent/20 font-label text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      Tampilkan Jawaban
+                    </button>
+                  ) : null}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Next / Prev Navigation */}
+          {/* Next / Prev Navigation (scoped strictly to current Week) */}
           <footer className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border-neutral">
             <button
               type="button"
-              disabled={!exercise.prevExerciseId}
-              onClick={() =>
-                exercise.prevExerciseId &&
-                onSelectExercise(exercise.prevExerciseId)
-              }
+              disabled={!prevExercise}
+              onClick={() => prevExercise && onSelectExercise(prevExercise.id)}
               className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 border border-border-neutral bg-surface-card hover:bg-mint-soft disabled:opacity-50 disabled:cursor-not-allowed text-on-surface rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -368,16 +619,13 @@ export function PracticeWorkspace({
             </button>
 
             <span className="font-label text-xs font-semibold text-on-surface-muted tabular-nums">
-              {exercise.lessonIndex} / {exercise.totalInSet}
+              {currentIdx + 1} / {weekExercises.length}
             </span>
 
             <button
               type="button"
-              disabled={!exercise.nextExerciseId}
-              onClick={() =>
-                exercise.nextExerciseId &&
-                onSelectExercise(exercise.nextExerciseId)
-              }
+              disabled={!nextExercise}
+              onClick={() => nextExercise && onSelectExercise(nextExercise.id)}
               className="inline-flex items-center justify-center gap-1 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 border border-emerald-primary bg-mint-soft hover:bg-mint-tint disabled:opacity-50 disabled:cursor-not-allowed text-on-mint-soft rounded-sm font-label text-xs font-semibold transition-colors duration-120 cursor-pointer"
             >
               <span>Next</span>
@@ -413,7 +661,7 @@ export function PracticeWorkspace({
                     evaluateAndCheck(undefined, activeCell === exercise.targetCell);
                   }
                 }}
-                placeholder="Ketik rumus Excel, mis. =SUMIF(...)"
+                placeholder="Ketik rumus Excel, mis. =C2 atau =SUM(...)"
                 aria-label="Excel Formula Bar"
                 className="flex-1 border-0 bg-transparent px-3 sm:px-4 py-2.5 sm:py-2 font-mono text-sm text-on-surface focus:outline-none focus:ring-0 min-w-0"
               />
@@ -439,6 +687,13 @@ export function PracticeWorkspace({
               </button>
             </div>
           </div>
+          <p className="hidden sm:block px-4 py-1.5 bg-surface border-b border-border-neutral font-body text-[11px] text-on-surface-muted">
+            Tips: Tekan tombol{' '}
+            <kbd className="font-mono text-[11px] font-semibold bg-surface-card border border-border-neutral rounded-xs px-1.5 py-0.5 text-on-surface">
+              Enter
+            </kbd>{' '}
+            pada formula bar untuk langsung mengecek jawaban seperti di Excel.
+          </p>
 
           {/* Instant Feedback Banner */}
           {feedback === 'success' && (
@@ -483,14 +738,80 @@ export function PracticeWorkspace({
                 />
                 <div>
                   <p className="font-label text-sm font-semibold text-on-danger-soft">
-                    Rumus belum sesuai
+                    {smartError?.title ?? 'Rumus belum sesuai'}
                     {evaluatedOutput ? ` (Hasil: ${evaluatedOutput})` : ''}
                   </p>
                   <p className="font-body text-[13px] text-on-danger-soft">
-                    {exercise.errorDetail}
+                    {smartError?.message ?? exercise.errorDetail}
                   </p>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Week / Month Completion Banner & Shareable Milestone Card */}
+          {isWeekCompleted && (
+            <div
+              role="status"
+              className="mx-3 sm:mx-4 mt-3 sm:mt-4 p-4 sm:p-5 rounded-md bg-gradient-to-r from-emerald-deep to-emerald-forest text-on-emerald-deep border border-emerald-primary/40 flex flex-col gap-4"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3">
+                  <span className="w-10 h-10 rounded-full bg-emerald-primary text-on-emerald-primary flex items-center justify-center shrink-0">
+                    <Trophy className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col gap-0.5">
+                    <p className="font-headline text-base sm:text-lg font-bold leading-snug">
+                      {isMonthCompleted
+                        ? `Selamat! ${breadcrumbMonth} Selesai 🎉`
+                        : `Selamat! ${breadcrumbWeek} Selesai 🎉`}
+                    </p>
+                    <p className="font-body text-xs sm:text-sm text-mint-tint">
+                      {isMonthCompleted
+                        ? `Seluruh ${monthActiveModules.length} modul aktif ${breadcrumbMonth} selesai`
+                        : `Semua ${weekExercises.length} latihan selesai`}{' '}
+                      dengan total{' '}
+                      <span className="font-semibold text-white tabular-nums">
+                        +{milestoneXp} XP
+                      </span>{' '}
+                      diperoleh.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={onBackToRoadmap}
+                    className="inline-flex items-center justify-center min-h-[42px] sm:min-h-0 px-4 py-2 rounded-sm bg-emerald-forest/80 hover:bg-emerald-forest border border-mint-tint/30 text-mint-tint hover:text-white font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Kembali ke Roadmap
+                  </button>
+                  {nextModule && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNextWeek(
+                          nextModule.id,
+                          nextModule.exerciseIds[0]
+                        )
+                      }
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-0 px-4 py-2 rounded-sm bg-emerald-primary text-on-emerald-primary hover:bg-mint-tint font-label text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span>{nextWeekButtonLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <MilestoneCard
+                milestoneTitle={milestoneTitle}
+                subtitle={milestoneSubtitle}
+                userName={userDisplayName}
+                xpEarned={milestoneXp}
+                isMonthMilestone={isMonthCompleted}
+              />
             </div>
           )}
 

@@ -72,27 +72,35 @@ export async function fetchModulesWithFallback(): Promise<{
             ? row.week
             : undefined;
 
-      const exerciseIds = Array.isArray(row.exercise_ids)
+      const rawExerciseIds = Array.isArray(row.exercise_ids)
         ? row.exercise_ids.map(String)
         : Array.isArray(row.exerciseIds)
           ? row.exerciseIds.map(String)
-          : fallback?.exerciseIds ?? [];
+          : [];
+
+      // Keep canonical per-week exercise alignment for built-in modules
+      // so stale Supabase rows never mix exercises from other weeks/months.
+      const exerciseIds = fallback
+        ? fallback.exerciseIds
+        : rawExerciseIds;
 
       return {
         id,
-        monthId: normalizeMonthId(row),
-        weekLabel: String(
-          row.week_label ??
-            row.weekLabel ??
-            (weekNum ? `Week ${weekNum}` : fallback?.weekLabel ?? `Week ${idx + 1}`)
-        ),
+        monthId: fallback ? fallback.monthId : normalizeMonthId(row),
+        weekLabel: fallback
+          ? fallback.weekLabel
+          : String(
+              row.week_label ??
+                row.weekLabel ??
+                (weekNum ? `Week ${weekNum}` : `Week ${idx + 1}`)
+            ),
         title: String(row.title ?? fallback?.title ?? 'Modul Excel'),
         description: String(
-          row.description ?? fallback?.description ?? ''
+          fallback?.description ?? row.description ?? ''
         ),
-        totalLessons: Number(
-          row.total_lessons ?? row.totalLessons ?? fallback?.totalLessons ?? 6
-        ),
+        totalLessons: fallback
+          ? fallback.totalLessons
+          : Number(row.total_lessons ?? row.totalLessons ?? 6),
         baseCompletedLessons: Number(
           row.completed_lessons ??
             row.base_completed_lessons ??
@@ -103,6 +111,27 @@ export async function fetchModulesWithFallback(): Promise<{
         status: row.status ? normalizeStatus(row) : fallback?.status ?? 'locked',
         exerciseIds,
       };
+    });
+
+    // Guarantee stable module order matching canonical roadmap if built-in IDs exist
+    const orderMap = new Map(CURRICULUM_MODULES.map((m, i) => [m.id, i]));
+    mapped.sort((a, b) => {
+      const aOrder = orderMap.get(a.id) ?? 999;
+      const bOrder = orderMap.get(b.id) ?? 999;
+      return aOrder - bOrder;
+    });
+
+    // Ensure every built-in module is present even if Supabase only has a subset
+    const existingIds = new Set(mapped.map((m) => m.id));
+    for (const fallbackMod of CURRICULUM_MODULES) {
+      if (!existingIds.has(fallbackMod.id)) {
+        mapped.push(fallbackMod);
+      }
+    }
+    mapped.sort((a, b) => {
+      const aOrder = orderMap.get(a.id) ?? 999;
+      const bOrder = orderMap.get(b.id) ?? 999;
+      return aOrder - bOrder;
     });
 
     return { modules: mapped, fromSupabase: true };
@@ -132,9 +161,11 @@ export async function fetchExercisesWithFallback(): Promise<{
         | Record<string, GridCell>
         | undefined;
       const grid: Record<string, GridCell> =
-        rawGrid && typeof rawGrid === 'object'
-          ? rawGrid
-          : fallback?.grid ?? PRACTICE_EXERCISES['ex-w2-4'].grid;
+        fallback
+          ? fallback.grid
+          : rawGrid && typeof rawGrid === 'object'
+            ? rawGrid
+            : PRACTICE_EXERCISES['ex-w1-1'].grid;
 
       const highlightTokens = Array.isArray(row.highlight_tokens)
         ? row.highlight_tokens.map(String)
@@ -144,94 +175,108 @@ export async function fetchExercisesWithFallback(): Promise<{
 
       merged[id] = {
         id,
-        moduleId: String(row.module_id ?? row.moduleId ?? fallback?.moduleId ?? 'm1-w2'),
-        monthLabel: String(
-          row.month_label ?? row.monthLabel ?? fallback?.monthLabel ?? 'Month 1: Dasar'
-        ),
-        weekLabel: String(
-          row.week_label ?? row.weekLabel ?? fallback?.weekLabel ?? 'Week 2'
-        ),
-        lessonLabel: String(
-          row.lesson_label ??
-            row.lessonLabel ??
-            row.formula_name ??
-            fallback?.lessonLabel ??
-            `Latihan ${idx + 1}`
-        ),
-        lessonIndex: Number(
-          row.lesson_index ?? row.lessonIndex ?? fallback?.lessonIndex ?? idx + 1
-        ),
-        totalInSet: Number(
-          row.total_in_set ?? row.totalInSet ?? fallback?.totalInSet ?? rows.length
-        ),
-        title: String(row.title ?? fallback?.title ?? 'Latihan Excel'),
+        moduleId: fallback
+          ? fallback.moduleId
+          : String(row.module_id ?? row.moduleId ?? 'm1-w1'),
+        monthLabel: fallback
+          ? fallback.monthLabel
+          : String(row.month_label ?? row.monthLabel ?? 'Month 1: Dasar'),
+        weekLabel: fallback
+          ? fallback.weekLabel
+          : String(row.week_label ?? row.weekLabel ?? 'Week 1'),
+        lessonLabel: fallback
+          ? fallback.lessonLabel
+          : String(
+              row.lesson_label ??
+                row.lessonLabel ??
+                row.formula_name ??
+                `Latihan ${idx + 1}`
+            ),
+        shortLabel: fallback?.shortLabel,
+        lessonIndex: fallback
+          ? fallback.lessonIndex
+          : Number(row.lesson_index ?? row.lessonIndex ?? idx + 1),
+        totalInSet: fallback
+          ? fallback.totalInSet
+          : Number(row.total_in_set ?? row.totalInSet ?? rows.length),
+        title: String(fallback?.title ?? row.title ?? 'Latihan Excel'),
         instruction: String(
-          row.instruction ?? fallback?.instruction ?? ''
+          fallback?.instruction ?? row.instruction ?? ''
         ),
-        highlightTokens,
+        highlightTokens: fallback ? fallback.highlightTokens : highlightTokens,
         targetCell: String(
-          row.target_cell ?? row.targetCell ?? fallback?.targetCell ?? 'F2'
+          fallback?.targetCell ?? row.target_cell ?? row.targetCell ?? 'F2'
         ),
         expectedOutputDisplay: String(
-          row.expected_output_display ??
+          fallback?.expectedOutputDisplay ??
+            row.expected_output_display ??
             row.expected_output ??
             row.expectedOutputDisplay ??
-            fallback?.expectedOutputDisplay ??
             ''
         ),
         expectedNumericValue:
-          row.expected_numeric_value !== undefined && row.expected_numeric_value !== null
-            ? Number(row.expected_numeric_value)
-            : fallback?.expectedNumericValue,
+          fallback?.expectedNumericValue !== undefined
+            ? fallback.expectedNumericValue
+            : row.expected_numeric_value !== undefined &&
+                row.expected_numeric_value !== null
+              ? Number(row.expected_numeric_value)
+              : undefined,
         expectedTextValue:
-          row.expected_text_value !== undefined && row.expected_text_value !== null
-            ? String(row.expected_text_value)
-            : fallback?.expectedTextValue,
+          fallback?.expectedTextValue !== undefined
+            ? fallback.expectedTextValue
+            : row.expected_text_value !== undefined &&
+                row.expected_text_value !== null
+              ? String(row.expected_text_value)
+              : undefined,
         hintExplanation: String(
-          row.hint_explanation ??
+          fallback?.hintExplanation ??
+            row.hint_explanation ??
             row.hintExplanation ??
-            fallback?.hintExplanation ??
             'Gunakan rumus Excel sesuai instruksi:'
         ),
         hintFormula: String(
-          row.hint_formula ?? row.hintFormula ?? fallback?.hintFormula ?? ''
+          fallback?.hintFormula ?? row.hint_formula ?? row.hintFormula ?? ''
         ),
-        initialFormula: String(
-          row.initial_formula ?? row.initialFormula ?? fallback?.initialFormula ?? ''
-        ),
-        defaultSolved: Boolean(
-          row.default_solved ?? fallback?.defaultSolved ?? false
-        ),
+        initialFormula: fallback
+          ? fallback.initialFormula
+          : String(row.initial_formula ?? row.initialFormula ?? ''),
+        defaultSolved: fallback
+          ? fallback.defaultSolved
+          : Boolean(row.default_solved ?? false),
         successTitle: String(
-          row.success_title ??
+          fallback?.successTitle ??
+            row.success_title ??
             row.successTitle ??
-            fallback?.successTitle ??
             'Tepat sekali! Rumus Anda benar'
         ),
         successDetail: String(
-          row.success_detail ??
+          fallback?.successDetail ??
+            row.success_detail ??
             row.successDetail ??
-            fallback?.successDetail ??
             'Hasil perhitungan sesuai dengan expected output.'
         ),
         errorDetail: String(
-          row.error_detail ??
+          fallback?.errorDetail ??
+            row.error_detail ??
             row.errorDetail ??
-            fallback?.errorDetail ??
             'Periksa kembali referensi sel dan sintaks rumus Anda.'
         ),
         xpReward: Number(
-          row.xp_reward ?? row.xpReward ?? fallback?.xpReward ?? 50
+          fallback?.xpReward ?? row.xp_reward ?? row.xpReward ?? 50
         ),
         formatAsNumber:
-          row.format_as_number !== undefined
-            ? Boolean(row.format_as_number)
-            : fallback?.formatAsNumber ?? true,
+          fallback?.formatAsNumber !== undefined
+            ? fallback.formatAsNumber
+            : row.format_as_number !== undefined
+              ? Boolean(row.format_as_number)
+              : true,
         grid,
-        prevExerciseId:
-          (row.prev_exercise_id as string | undefined) ?? fallback?.prevExerciseId,
-        nextExerciseId:
-          (row.next_exercise_id as string | undefined) ?? fallback?.nextExerciseId,
+        prevExerciseId: fallback
+          ? fallback.prevExerciseId
+          : (row.prev_exercise_id as string | undefined),
+        nextExerciseId: fallback
+          ? fallback.nextExerciseId
+          : (row.next_exercise_id as string | undefined),
       };
     });
 
